@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="description" content="Wide-field astrophotography planner for Granby, CO (Sony a6500 + Rokinon 135mm f/2 + MSM Nomad)." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rok 135" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link id="pwaFavicon" rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link id="pwaAppleIcon" rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <title>Rok 135 — Astrophotography Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #090b10;
+    }
+    html, body {
+      background-color: var(--bg-base);
+      color: #f3f4f6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-x: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    /* Custom subtle scrollbars */
+    .timeline-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .timeline-scroll::-webkit-scrollbar-track {
+      background: #0d1118;
+      border-radius: 9999px;
+    }
+    .timeline-scroll::-webkit-scrollbar-thumb {
+      background: #283347;
+      border-radius: 9999px;
+    }
+    .timeline-scroll::-webkit-scrollbar-thumb:hover {
+      background: #384863;
+    }
+    /* Astro-Only Mode hatched cells */
+    .astro-hatched {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(30, 41, 59, 0.35),
+        rgba(30, 41, 59, 0.35) 6px,
+        rgba(15, 23, 42, 0.35) 6px,
+        rgba(15, 23, 42, 0.35) 12px
+      );
+    }
+    /* Red Night Vision filter mode */
+    body.night-vision {
+      filter: sepia(100%) hue-rotate(-52deg) saturate(380%) brightness(0.68) contrast(1.08);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090b10] text-slate-100 selection:bg-sky-500/30">
+  <!-- App Shell -->
+  <div class="mx-auto max-w-[1440px] px-3 py-3 sm:px-5 sm:py-4">
+
+    <!-- Top Header & Navigation Bar -->
+    <header class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800/80 bg-[#10141d]/95 px-3 py-2.5 shadow-lg backdrop-blur sm:px-4">
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 rounded-xl border border-slate-800 bg-[#0b0e15] p-1">
+        <button id="tabBtnTimeline" data-tab="timeline" class="tab-btn rounded-lg bg-sky-500/20 px-3 py-1.5 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/40 transition sm:text-sm">
+          Timeline
+        </button>
+        <button id="tabBtnShooting" data-tab="shooting" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:text-sm">
+          Shooting Guide
+        </button>
+        <button id="tabBtnProcessing" data-tab="processing" class="tab-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:text-sm">
+          Processing Guide
+        </button>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button id="btnNextNewMoon" class="flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700/80 active:scale-[0.98]">
+          <span class="inline-block h-3 w-3 rounded-full border border-slate-300 bg-transparent"></span>
+          <span>Next New Moon</span>
+        </button>
+        <button id="btnNightVision" class="flex items-center gap-1.5 rounded-xl border border-rose-900/70 bg-rose-950/60 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-900/60 active:scale-[0.98]">
+          <span class="inline-block h-2 w-2 rounded-full bg-rose-500"></span>
+          <span>Night Vision</span>
+        </button>
+        <button id="btnInstall" title="Install Rok 135 App" class="flex items-center gap-1.5 rounded-xl border border-sky-700/70 bg-sky-950/50 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-900/50 active:scale-[0.98]">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span class="hidden sm:inline">Install</span>
+        </button>
+        <button id="btnRefresh" title="Refresh Weather" class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-800/80 text-slate-200 transition hover:bg-slate-700/80 active:scale-[0.96]">
+          <svg id="refreshIcon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== TIMELINE VIEW ===================== -->
+    <main id="viewTimeline" class="space-y-3">
+      <!-- Timeline Matrix Card -->
+      <div class="overflow-hidden rounded-2xl border border-slate-800/80 bg-[#10141d] shadow-xl">
+        <div class="flex">
+          <!-- Sticky Left Icon Rail -->
+          <div class="z-10 flex w-12 shrink-0 flex-col border-r border-slate-800/90 bg-[#0d1118] text-slate-400 sm:w-14">
+            <!-- Date / Day -->
+            <div class="flex h-[54px] items-center justify-center border-b border-slate-800/70" title="Date">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <!-- Moon Phase -->
+            <div class="flex h-[78px] items-center justify-center border-b border-slate-800/70" title="Moon Phase">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </div>
+            <!-- Astro Darkness Window -->
+            <div class="flex h-[34px] items-center justify-center border-b border-slate-800/70" title="Astronomical Darkness">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <!-- Cloud Cover -->
+            <div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 text-sky-400" title="Cloud Cover">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            </div>
+            <!-- Wind / Gusts -->
+            <div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 text-amber-400" title="Wind / Gusts (mph)">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+            </div>
+            <!-- Temperature -->
+            <div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 text-rose-400" title="Temperature (°F)">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+            </div>
+            <!-- Sun / Moon Wave -->
+            <div class="flex h-[96px] items-center justify-center border-b border-slate-800/70 text-amber-300" title="Sun & Moon Altitude">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>
+            </div>
+            <!-- Recommended Targets -->
+            <div class="flex flex-1 items-start justify-center pt-5 text-sky-400" title="Recommended Targets">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+            </div>
+          </div>
+
+          <!-- Horizontally Scrollable Days Container -->
+          <div id="timelineScroll" class="timeline-scroll flex flex-1 overflow-x-auto scroll-smooth">
+            <div id="timelineDays" class="flex min-w-max"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Always-Open Selected Day Overnight Detail Panel -->
+      <section id="detailStrip" class="rounded-2xl border border-slate-800/80 bg-[#10141d] p-3.5 shadow-xl sm:p-4">
+        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 id="detailTitle" class="text-sm font-semibold text-white sm:text-base">Overnight Detail</h2>
+            <p id="detailSubtitle" class="text-xs text-slate-400">Select a day above to inspect hourly conditions</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="wxStatusBadge" class="rounded-full border border-emerald-500/30 bg-emerald-950/35 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+              Live · Ready
+            </span>
+            <span class="rounded-full border border-slate-700/70 bg-slate-800/60 px-2.5 py-0.5 text-[11px] text-slate-300">
+              Granby, CO · a6500 + Rok 135mm
+            </span>
+          </div>
+        </div>
+        <div id="detailHours" class="no-scrollbar flex gap-2.5 overflow-x-auto pb-1"></div>
+      </section>
+
+      <!-- Target Filter Bar (Bottom for Thumb Access) -->
+      <div class="flex justify-center pt-1 pb-2">
+        <div class="inline-flex items-center gap-1 rounded-2xl border border-slate-800 bg-[#10141d] p-1 shadow-lg">
+          <button data-filter="all" class="filter-btn rounded-xl bg-sky-500/20 px-4 py-2 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/40 transition sm:text-sm">
+            All Targets
+          </button>
+          <button data-filter="filler" class="filter-btn rounded-xl px-4 py-2 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:text-sm">
+            Frame-Fillers
+          </button>
+          <button data-filter="gem" class="filter-btn rounded-xl px-4 py-2 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:text-sm">
+            Wide-Field Gems
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================== SHOOTING GUIDE VIEW ===================== -->
+    <section id="viewShooting" class="hidden space-y-4">
+      <div class="rounded-2xl border border-slate-800/80 bg-[#10141d] p-4 shadow-xl sm:p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg font-bold text-white sm:text-xl">Field Shooting Guide</h1>
+            <p class="text-xs text-slate-400 sm:text-sm">Sony a6500 + Rokinon 135mm f/2 + MSM Nomad (Counterweight Kit) · Laser Pointer Polar Alignment</p>
+          </div>
+          <button id="btnResetShooting" class="rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-700">
+            Reset Checks
+          </button>
+        </div>
+
+        <!-- Camera Settings Cheat Sheet -->
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Star-Hopping</div>
+            <div class="mt-1 font-mono text-sm font-semibold text-white">ISO 1600–3200 · 0.5–1s</div>
+            <div class="mt-1 text-xs text-slate-300">f/2.0 · Keeps frame from flooding with faint stars so constellations stay recognizable.</div>
+          </div>
+          <div class="rounded-xl border border-sky-500/30 bg-sky-950/20 p-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">Bahtinov Focus</div>
+            <div class="mt-1 font-mono text-sm font-semibold text-white">ISO 3200–6400 · Live View</div>
+            <div class="mt-1 text-xs text-slate-300">f/2.0 · Manual focus + Focus Magnifier (11.7×) on a 1st-mag star.</div>
+          </div>
+          <div class="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Light Frames</div>
+            <div class="mt-1 font-mono text-sm font-semibold text-white">ISO 800–1600 · 15–30s</div>
+            <div class="mt-1 text-xs text-slate-300">f/2.0–f/2.8 · Forgiving for laser pointer alignment. Drop to 10–15s if trailing.</div>
+          </div>
+          <div class="rounded-xl border border-violet-500/30 bg-violet-950/20 p-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-violet-300">Flats & Darks</div>
+            <div class="mt-1 font-mono text-sm font-semibold text-white">Same ISO · T-Shirt / Cap</div>
+            <div class="mt-1 text-xs text-slate-300">30–40 Flats (histogram ~40–50%), 20–30 Darks at same temp & exposure.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="shootingChecklist" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================== PROCESSING GUIDE VIEW ===================== -->
+    <section id="viewProcessing" class="hidden space-y-4">
+      <div class="rounded-2xl border border-slate-800/80 bg-[#10141d] p-4 shadow-xl sm:p-5">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg font-bold text-white sm:text-xl">Processing Guide</h1>
+            <p class="text-xs text-slate-400 sm:text-sm">End-to-End Seti Astro Suite Pro (SASPro) + Cosmic Clarity Workflow</p>
+          </div>
+          <button id="btnResetProcessing" class="rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-700">
+            Reset Checks
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2 text-[11px]">
+          <span class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-sky-300">Linear Phase: Steps 1–4</span>
+          <span class="rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 text-violet-300">Parallel Tracks: Steps 5–6</span>
+          <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-emerald-300">Recombine: Step 7 · Cosmic Clarity</span>
+        </div>
+      </div>
+
+      <div id="processingChecklist" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <!-- ===================== TARGET DETAIL DRAWER ===================== -->
+  <div id="targetModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+    <div id="targetModalCard" class="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-slate-700/80 bg-[#10141d] p-4 shadow-2xl sm:rounded-3xl sm:p-6">
+      <!-- Handle + Header -->
+      <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-700 sm:hidden"></div>
+      <div class="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <div class="mb-1.5 flex flex-wrap items-center gap-2">
+            <span id="modalBadge" class="rounded-md bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">FRAME-FILLER</span>
+            <span id="modalCatalog" class="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-300">NGC 1499</span>
+            <span id="modalType" class="rounded-md bg-slate-800/80 px-2 py-0.5 text-[10px] text-slate-300">Emission Nebula</span>
+          </div>
+          <h2 id="modalTitle" class="text-xl font-bold text-white sm:text-2xl">Target Name</h2>
+        </div>
+        <button id="modalClose" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-slate-300 transition hover:bg-slate-700 hover:text-white">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Full-Width Real DSS2 Sky Survey FOV Preview -->
+      <div class="mb-4 overflow-hidden rounded-2xl border border-slate-800 bg-[#080a0f]">
+        <div class="flex items-center justify-between border-b border-slate-800/80 px-3 py-2 text-xs">
+          <span class="font-medium text-slate-300">a6500 + Rok 135mm FOV Preview (DSS2 Color)</span>
+          <span class="font-mono text-slate-400">9.9° × 6.6°</span>
+        </div>
+        <div class="relative aspect-[3/2] w-full overflow-hidden bg-[#05070b]">
+          <!-- Loading spinner -->
+          <div id="fovSpinner" class="absolute inset-0 flex items-center justify-center bg-[#05070b]">
+            <div class="flex flex-col items-center gap-2 text-xs text-slate-400">
+              <div class="h-6 w-6 animate-spin rounded-full border-2 border-slate-700 border-t-sky-400"></div>
+              <span>Loading real DSS2 sky cutout…</span>
+            </div>
+          </div>
+          <!-- Offline / Load Error Fallback -->
+          <div id="fovFallback" class="absolute inset-0 hidden flex-col items-center justify-center gap-1.5 bg-[#05070b] px-4 text-center text-xs text-slate-400">
+            <span class="font-semibold text-slate-300">Sky survey image unavailable</span>
+            <span>Check connection or use the Star-Hop diagram below while offline.</span>
+          </div>
+          <!-- Real Sky Survey Image -->
+          <img id="fovImg" alt="DSS2 Sky Survey FOV Preview" class="h-full w-full object-cover opacity-0 transition-opacity duration-300" />
+          <!-- Crosshairs & optional Gem indicator -->
+          <div class="pointer-events-none absolute inset-0">
+            <div class="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-sky-300/25"></div>
+            <div class="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-sky-300/25"></div>
+            <div id="fovGemRing" class="absolute left-1/2 top-1/2 hidden h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-300/70 shadow-[0_0_12px_rgba(252,211,77,0.35)]"></div>
+          </div>
+        </div>
+        <p id="modalFraming" class="border-t border-slate-800/80 px-3 py-2 text-xs text-slate-300"></p>
+      </div>
+
+      <!-- Target Facts Grid -->
+      <div class="mb-4 grid grid-cols-3 gap-2.5">
+        <div class="rounded-xl border border-slate-800 bg-[#0c1018] p-2.5">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Distance</div>
+          <div id="modalDistance" class="mt-0.5 text-sm font-semibold text-white">—</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-[#0c1018] p-2.5">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Constellation</div>
+          <div id="modalConstellation" class="mt-0.5 text-sm font-semibold text-white">—</div>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-[#0c1018] p-2.5">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Angular Size</div>
+          <div id="modalSize" class="mt-0.5 text-sm font-semibold text-white">—</div>
+        </div>
+      </div>
+
+      <!-- Nightly Altitude & Moon Curve -->
+      <div class="mb-4 rounded-2xl border border-slate-800 bg-[#0c1018] p-3.5">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-300">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Nightly Altitude Curve</span>
+          </div>
+          <span id="modalAltDate" class="font-mono text-[11px] text-slate-400">—</span>
+        </div>
+
+        <!-- Key Tonight Stats -->
+        <div id="modalAltSummary" class="mb-2.5 flex flex-wrap items-center gap-2 text-[11px]"></div>
+
+        <!-- SVG Altitude Plot -->
+        <div id="modalAltSvg" class="overflow-hidden rounded-xl border border-slate-800/90 bg-[#070a10] p-2"></div>
+
+        <!-- Legend -->
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center gap-1.5"><span class="inline-block h-0.5 w-3.5 rounded bg-sky-400"></span>Target</span>
+            <span class="flex items-center gap-1.5"><span class="inline-block h-0.5 w-3.5 border-t-2 border-dashed border-amber-300/80"></span>Moon</span>
+            <span class="flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-sm bg-indigo-950/90 ring-1 ring-indigo-500/40"></span>Astro Dark</span>
+          </div>
+          <span id="modalAltThresholdLabel" class="font-mono text-slate-500">40° Horizon Line</span>
+        </div>
+      </div>
+
+      <!-- Overview & Fact -->
+      <div class="mb-4 space-y-2.5">
+        <p id="modalDesc" class="text-sm leading-relaxed text-slate-300"></p>
+        <div class="rounded-xl border border-sky-500/25 bg-sky-950/20 p-3">
+          <div class="mb-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">Interesting Fact</div>
+          <p id="modalFact" class="text-xs leading-relaxed text-slate-200"></p>
+        </div>
+      </div>
+
+      <!-- How to Find It (Star-Hop Guide + Diagram) -->
+      <div class="rounded-2xl border border-amber-500/25 bg-amber-950/15 p-3.5">
+        <div class="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>How to Find It (Star-Hop Guide)</span>
+        </div>
+        <p id="modalHopText" class="mb-3 text-xs leading-relaxed text-slate-200"></p>
+        <div id="modalHopSvg" class="overflow-hidden rounded-xl border border-slate-800/90 bg-[#070a10] p-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== INSTALL & OFFLINE PWA MODAL ===================== -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+    <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-slate-700/80 bg-[#10141d] p-5 shadow-2xl sm:rounded-3xl">
+      <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-700 sm:hidden"></div>
+      <div class="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <span class="rounded-md bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">Offline-Ready PWA</span>
+          <h2 class="mt-1 text-lg font-bold text-white">Install Rok 135 on Your Phone</h2>
+        </div>
+        <button id="installModalClose" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-slate-300 transition hover:bg-slate-700 hover:text-white">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Native Install Button (shown when browser fires beforeinstallprompt) -->
+      <button id="btnNativeInstall" class="mb-4 hidden w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 active:scale-[0.98]">
+        <span>Install App Now</span>
+      </button>
+
+      <!-- Platform Instructions -->
+      <div class="space-y-3 text-xs leading-relaxed text-slate-300">
+        <div class="rounded-xl border border-slate-800 bg-[#0c1018] p-3">
+          <div class="mb-1 font-semibold text-white">iPhone / iPad (Safari)</div>
+          <ol class="ml-4 list-decimal space-y-1 text-slate-300">
+            <li>Open this page in <strong>Safari</strong>.</li>
+            <li>Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom bar.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-[#0c1018] p-3">
+          <div class="mb-1 font-semibold text-white">Android (Chrome / Edge)</div>
+          <ol class="ml-4 list-decimal space-y-1 text-slate-300">
+            <li>Tap the <strong>⋮ Menu</strong> button in the top-right corner.</li>
+            <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="rounded-xl border border-emerald-500/25 bg-emerald-950/20 p-3">
+          <div class="mb-1 flex items-center justify-between">
+            <span class="font-semibold text-emerald-300">Dark-Sky Offline Cache</span>
+            <span id="installCacheStatus" class="font-mono text-[10px] text-emerald-200">Active</span>
+          </div>
+          <p class="text-[11px] text-slate-300">
+            Your 730-day astronomical calendar, Altitude Curves, Star-Hop SVGs, Shooting Guide, Processing Guide, and latest Granby 7-day weather forecast are stored locally on your device so they work with zero cell signal near RMNP.
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-sky-500/25 bg-sky-950/20 p-3">
+          <div class="mb-1 flex items-center justify-between gap-2">
+            <span class="font-semibold text-sky-300">RMNP Zero-Signal Launch (sw.js)</span>
+            <span id="swStatusBadge" class="rounded-full border border-slate-700 bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">Checking…</span>
+          </div>
+          <p id="swDescription" class="text-[11px] text-slate-300">
+            Service Worker caches Rok 135 directly on your device so you can launch it from scratch in Airplane Mode (or with zero bars near RMNP). Any target FOV sky photos you open on Wi-Fi are cached automatically.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. CONFIGURATION & TARGET CATALOG
+    // =========================================================
+    const LAT = 40.0861;
+    const LON = -105.9395;
+    const TOTAL_DAYS = 730;
+    const DAY_WIDTH = 132;
+
+    const TARGETS = [
+      {
+        id: 'orion_belt', name: "Orion's Belt & Barnard", catalog: 'IC 434 / M42', type: 'Emission / Dark Nebula',
+        category: 'filler', ra: 5.59, dec: -2.0, size: '6.0° × 4.5°', distance: '~1,344 ly', constellation: 'Orion',
+        framing: 'Portrait or diagonal captures M42, Flame, Horsehead, and the curving arc of Barnard’s Loop.',
+        desc: 'One of the richest wide-field regions in the night sky, combining bright H-alpha emission with dense dark dust lanes.',
+        fact: 'Orion’s Belt stars (Alnitak, Alnilam, Mintaka) appear side-by-side from Earth, though Alnilam is actually nearly twice as far away.',
+        hop: 'Point directly at the three bright stars of Orion’s Belt; Alnitak sits right beside the Flame and Horsehead.',
+        diagram: {
+          stars: [{ x: 90, y: 55, r: 3.5, l: 'Mintaka' }, { x: 150, y: 78, r: 4, l: 'Alnilam' }, { x: 210, y: 100, r: 3.5, l: 'Alnitak' }, { x: 145, y: 132, r: 3, l: 'M42' }],
+          lines: [[0, 1], [1, 2], [2, 3]],
+          target: { x: 155, y: 95, w: 96, h: 64 }
+        }
+      },
+      {
+        id: 'rosette', name: 'Rosette Nebula', catalog: 'NGC 2237 / 2244', type: 'Emission Nebula',
+        category: 'filler', ra: 6.53, dec: 4.95, size: '1.3° × 1.3°', distance: '~5,200 ly', constellation: 'Monoceros',
+        framing: 'Center NGC 2244 with the Cone Nebula region just to the north in a wide 135mm frame.',
+        desc: 'A glowing rose-shaped H II region sculpted by strong stellar winds from the young open cluster at its core.',
+        fact: 'The Rosette Nebula holds enough gas and dust to form roughly 10,000 suns.',
+        hop: 'Find Betelgeuse and Procyon; hop halfway between them and look slightly south for a faint circle of stars.',
+        diagram: {
+          stars: [{ x: 60, y: 50, r: 4.5, l: 'Betelgeuse' }, { x: 240, y: 65, r: 4.5, l: 'Procyon' }, { x: 150, y: 95, r: 2.5, l: 'NGC 2244' }],
+          lines: [[0, 1]],
+          hop: [0, 150, 95],
+          target: { x: 150, y: 95, w: 84, h: 56 }
+        }
+      },
+      {
+        id: 'flaming_star', name: 'Flaming Star & Tadpoles', catalog: 'IC 405 / IC 410', type: 'Emission / Reflection',
+        category: 'filler', ra: 5.27, dec: 34.2, size: '2.5° × 1.8°', distance: '~1,500 ly', constellation: 'Auriga',
+        framing: 'Landscape orientation neatly frames IC 405, IC 410 (Tadpoles), and open cluster M38 together.',
+        desc: 'A dramatic Auriga emission complex lit by runaway star AE Aurigae, paired with the Tadpole star-forming pillars.',
+        fact: 'AE Aurigae is a “runaway star” ejected from the Orion Nebula region roughly 2.5 million years ago.',
+        hop: 'Find the pentagon of Auriga; aim inside the southern half between Capella, Elnath, and Hassaleh.',
+        diagram: {
+          stars: [{ x: 95, y: 38, r: 4.5, l: 'Capella' }, { x: 205, y: 48, r: 3.5, l: 'Menkalinan' }, { x: 195, y: 122, r: 3.5, l: 'Elnath' }, { x: 90, y: 112, r: 3.2, l: 'Hassaleh' }],
+          lines: [[0, 1], [1, 2], [2, 3], [3, 0]],
+          target: { x: 145, y: 92, w: 82, h: 54 }
+        }
+      },
+      {
+        id: 'california', name: 'California Nebula', catalog: 'NGC 1499', type: 'Emission Nebula',
+        category: 'filler', ra: 4.01, dec: 36.4, size: '2.5° × 0.7°', distance: '~1,000 ly', constellation: 'Perseus',
+        framing: 'Place Menkib near the bottom-center so the long glowing arc stretches diagonally across the sensor.',
+        desc: 'An elongated H-alpha emission ribbon energized by the hot blue supergiant Xi Persei (Menkib).',
+        fact: 'Despite stretching nearly 100 light-years across, its low surface brightness makes it elusive to the naked eye.',
+        hop: 'Start at the Pleiades (M45) and hop north toward Menkib in Perseus; the nebula sits just north of Menkib.',
+        diagram: {
+          stars: [{ x: 120, y: 125, r: 3.8, l: 'Pleiades' }, { x: 165, y: 80, r: 3.5, l: 'Menkib' }, { x: 115, y: 45, r: 3.2, l: 'Atik' }],
+          lines: [[1, 2]],
+          hop: [0, 165, 80],
+          target: { x: 155, y: 68, w: 88, h: 58 }
+        }
+      },
+      {
+        id: 'heart_soul', name: 'Heart & Soul Nebulae', catalog: 'IC 1805 / IC 1848', type: 'Emission Nebula',
+        category: 'filler', ra: 2.65, dec: 60.8, size: '4.5° × 2.5°', distance: '~7,500 ly', constellation: 'Cassiopeia',
+        framing: 'Landscape framing places both the Heart and Soul nebulae side-by-side with Double Cluster nearby.',
+        desc: 'A colossal twin emission complex in the Perseus spiral arm of the Milky Way, rich in ionized hydrogen.',
+        fact: 'Together, the Heart and Soul span over 300 light-years of glowing gas and active star nurseries.',
+        hop: 'Follow the eastern leg of Cassiopeia’s “W” (Segin) east-southeast toward the Double Cluster; Heart & Soul lie just east.',
+        diagram: {
+          stars: [{ x: 65, y: 55, r: 3.2, l: 'Caph' }, { x: 95, y: 90, r: 3.4, l: 'Schedar' }, { x: 125, y: 68, r: 3.6, l: 'Navi' }, { x: 155, y: 98, r: 3.2, l: 'Ruchbah' }, { x: 185, y: 65, r: 3.2, l: 'Segin' }],
+          lines: [[0, 1], [1, 2], [2, 3], [3, 4]],
+          hop: [4, 228, 72],
+          target: { x: 228, y: 72, w: 84, h: 56 }
+        }
+      },
+      {
+        id: 'm51', name: 'Whirlpool Galaxy (M51)', catalog: 'M51 / NGC 5194', type: 'Spiral Galaxy',
+        category: 'gem', ra: 13.5, dec: 47.2, size: "11' × 7'", distance: '~23 Mly', constellation: 'Canes Venatici',
+        framing: 'Center M51 and companion NGC 5195 in the rich spring galaxy field below the Big Dipper’s handle.',
+        desc: 'A grand-design spiral galaxy actively interacting with its smaller companion NGC 5195.',
+        fact: 'M51 was the very first galaxy recognized to have spiral structure, sketched by Lord Rosse in 1845.',
+        hop: 'Locate Alkaid at the tip of the Big Dipper’s handle and hop just 3.5° southwest.',
+        diagram: {
+          stars: [{ x: 180, y: 55, r: 3.8, l: 'Alkaid' }, { x: 125, y: 45, r: 3.4, l: 'Mizar' }, { x: 80, y: 70, r: 3.2, l: 'Alioth' }],
+          lines: [[2, 1], [1, 0]],
+          hop: [0, 155, 102],
+          target: { x: 155, y: 102, w: 72, h: 48 }
+        }
+      },
+      {
+        id: 'm101', name: 'Pinwheel Galaxy (M101)', catalog: 'M101 / NGC 5457', type: 'Face-On Spiral',
+        category: 'gem', ra: 14.05, dec: 54.35, size: "29' × 27'", distance: '~21 Mly', constellation: 'Ursa Major',
+        framing: 'Frames M101 comfortably with Mizar/Alcor and Alkaid available as easy framing anchors.',
+        desc: 'A sweeping, asymmetric face-on spiral galaxy packed with glowing pink star-forming H II regions.',
+        fact: 'M101 is nearly twice the diameter of the Milky Way and contains an estimated one trillion stars.',
+        hop: 'Form an equilateral triangle north of Mizar and Alkaid at the end of the Big Dipper’s handle.',
+        diagram: {
+          stars: [{ x: 195, y: 105, r: 3.8, l: 'Alkaid' }, { x: 125, y: 105, r: 3.5, l: 'Mizar' }, { x: 160, y: 50, r: 2.6, l: 'M101' }],
+          lines: [[1, 0]],
+          hop: [1, 160, 50],
+          target: { x: 160, y: 50, w: 76, h: 50 }
+        }
+      },
+      {
+        id: 'pleiades', name: 'Pleiades & Taurus Dust', catalog: 'M45', type: 'Reflection Nebula',
+        category: 'filler', ra: 3.79, dec: 24.12, size: '2.0° × 2.0°', distance: '~444 ly', constellation: 'Taurus',
+        framing: 'Center M45 to capture both the bright blue Merope dust and the surrounding faint molecular cloud tendrils.',
+        desc: 'The iconic Seven Sisters open cluster drifting through a dense, ghostly cloud of interstellar blue reflection dust.',
+        fact: 'The dust around the Pleiades is not leftover from the cluster’s birth—the stars are simply passing through an unrelated dust cloud.',
+        hop: 'Follow the line of Orion’s Belt stars up and to the right past Aldebaran straight into the unmistakable tiny dipper of M45.',
+        diagram: {
+          stars: [{ x: 225, y: 120, r: 3.5, l: 'Belt' }, { x: 160, y: 88, r: 4, l: 'Aldebaran' }, { x: 95, y: 55, r: 3.6, l: 'M45' }],
+          lines: [],
+          hop: [1, 95, 55],
+          target: { x: 95, y: 55, w: 80, h: 54 }
+        }
+      },
+      {
+        id: 'andromeda', name: 'Andromeda Galaxy (M31)', catalog: 'M31 / M32 / M110', type: 'Spiral Galaxy',
+        category: 'filler', ra: 0.71, dec: 41.27, size: '3.2° × 1.0°', distance: '~2.5 Mly', constellation: 'Andromeda',
+        framing: 'Place M31 diagonally across the 9.9° × 6.6° sensor so the outer halo and companions M32 & M110 breathe naturally.',
+        desc: 'The nearest major spiral galaxy to the Milky Way, spanning roughly six full moons across the sky.',
+        fact: 'Andromeda is approaching us at ~68 miles per second and will merge with the Milky Way in about 4.5 billion years.',
+        hop: 'From Cassiopeia’s deeper “V” (Schedar), point toward Mirach in Andromeda, then hop two stars north-northwest.',
+        diagram: {
+          stars: [{ x: 90, y: 45, r: 3.6, l: 'Schedar' }, { x: 135, y: 118, r: 3.8, l: 'Mirach' }, { x: 145, y: 82, r: 2.8, l: 'Mu And' }, { x: 162, y: 52, r: 3.2, l: 'M31' }],
+          lines: [[1, 2], [2, 3]],
+          hop: [1, 162, 52],
+          target: { x: 162, y: 52, w: 92, h: 60 }
+        }
+      },
+      {
+        id: 'north_america', name: 'North America & Pelican', catalog: 'NGC 7000 / IC 5070', type: 'Emission Nebula',
+        category: 'filler', ra: 20.98, dec: 44.33, size: '2.5° × 2.0°', distance: '~2,590 ly', constellation: 'Cygnus',
+        framing: 'Keep Deneb near the right edge of the frame to showcase both the glowing Cygnus Wall and the neighboring Pelican.',
+        desc: 'A sprawling H-alpha emission region separated by a dark dust river (the Gulf of Mexico) right next to bright star Deneb.',
+        fact: 'Despite its brightness in photos, the nebula is actually lit by a single heavily shrouded O-type star nicknamed the “Bajamar Star.”',
+        hop: 'Find Deneb at the top of the Northern Cross (Cygnus) and hop just 3° east.',
+        diagram: {
+          stars: [{ x: 120, y: 78, r: 4.5, l: 'Deneb' }, { x: 120, y: 128, r: 3.4, l: 'Sadr' }, { x: 185, y: 72, r: 2.6, l: 'NGC 7000' }],
+          lines: [[0, 1]],
+          hop: [0, 185, 72],
+          target: { x: 185, y: 72, w: 86, h: 58 }
+        }
+      },
+      {
+        id: 'veil', name: 'Veil Nebula Complex', catalog: 'NGC 6960 / 6992', type: 'Supernova Remnant',
+        category: 'filler', ra: 20.76, dec: 30.7, size: '3.0° × 3.0°', distance: '~2,400 ly', constellation: 'Cygnus',
+        framing: 'Fits the entire 3° supernova loop—Western Veil, Pickering’s Triangle, and Eastern Veil—comfortably at 135mm.',
+        desc: 'A delicate, glowing lacework of ionized hydrogen and oxygen left behind by a massive star that exploded ~20,000 years ago.',
+        fact: 'The expanding shockwave of the Veil Nebula is still racing outward at roughly 100 miles per second.',
+        hop: 'Start at Gienah (the eastern wingtip of Cygnus) and drop 3° south.',
+        diagram: {
+          stars: [{ x: 150, y: 45, r: 3.5, l: 'Sadr' }, { x: 110, y: 80, r: 3.6, l: 'Gienah' }, { x: 120, y: 118, r: 2.5, l: 'Veil' }],
+          lines: [[0, 1]],
+          hop: [1, 120, 118],
+          target: { x: 120, y: 118, w: 84, h: 56 }
+        }
+      },
+      {
+        id: 'sadr', name: 'Sadr Region (IC 1318)', catalog: 'IC 1318 / NGC 6888', type: 'Emission Nebula',
+        category: 'filler', ra: 20.37, dec: 40.25, size: '3.5° × 3.0°', distance: '~4,900 ly', constellation: 'Cygnus',
+        framing: 'Center Sadr to frame the Butterfly Nebula, dense dark dust lanes, and even the Crescent Nebula nearby.',
+        desc: 'One of the brightest Milky Way starfields in the northern hemisphere, flooded with glowing hydrogen clouds.',
+        fact: 'Sadr (Gamma Cygni) is a massive yellow supergiant shining roughly 33,000 times brighter than our Sun.',
+        hop: 'Aim straight at the center star of the Northern Cross (Cygnus).',
+        diagram: {
+          stars: [{ x: 150, y: 40, r: 4, l: 'Deneb' }, { x: 150, y: 82, r: 4.2, l: 'Sadr' }, { x: 150, y: 132, r: 3.2, l: 'Albireo' }, { x: 95, y: 82, r: 3.2, l: 'Gienah' }, { x: 205, y: 82, r: 3.2, l: 'Fawaris' }],
+          lines: [[0, 1], [1, 2], [3, 1], [1, 4]],
+          target: { x: 150, y: 82, w: 86, h: 56 }
+        }
+      },
+      {
+        id: 'rho_ophiuchi', name: 'Rho Ophiuchi Complex', catalog: 'IC 4604 / M4', type: 'Reflection / Dark Nebula',
+        category: 'filler', ra: 16.45, dec: -24.5, size: '4.5° × 3.5°', distance: '~460 ly', constellation: 'Ophiuchus / Scorpius',
+        framing: 'Place Antares near the lower center to catch yellow dust, blue reflection clouds, red H-alpha, and dark rivers.',
+        desc: 'Arguably the most colorful wide-field region in the sky, blending bright reflection, emission, and dark nebulae.',
+        fact: 'Rho Ophiuchi is one of the closest active star-forming regions to our Solar System.',
+        hop: 'Point directly at the bright red-orange heart of Scorpius, Antares, and frame slightly north-northwest.',
+        diagram: {
+          stars: [{ x: 165, y: 112, r: 4.6, l: 'Antares' }, { x: 145, y: 72, r: 3.4, l: 'Rho Oph' }, { x: 215, y: 85, r: 3.2, l: 'Dschubba' }],
+          lines: [],
+          hop: [0, 145, 72],
+          target: { x: 152, y: 84, w: 94, h: 62 }
+        }
+      },
+      {
+        id: 'lagoon_trifid', name: 'Lagoon & Trifid Nebulae', catalog: 'M8 / M20', type: 'Emission / Reflection',
+        category: 'filler', ra: 18.06, dec: -24.0, size: '2.5° × 1.5°', distance: '~4,100 ly', constellation: 'Sagittarius',
+        framing: 'Frames both M8 and M20 comfortably with surrounding Sagittarius Milky Way star clouds.',
+        desc: 'A beloved summer duo pairing the huge glowing Lagoon Nebula with the blue-and-red Trifid Nebula just north.',
+        fact: 'Both nebulae sit near the direction of the Milky Way’s galactic core, surrounded by millions of faint background stars.',
+        hop: 'From the spout of the Sagittarius Teapot (Alnasl), hop straight north-northwest about 5°.',
+        diagram: {
+          stars: [{ x: 120, y: 120, r: 3.6, l: 'Alnasl' }, { x: 175, y: 125, r: 3.8, l: 'Kaus Media' }, { x: 145, y: 74, r: 2.8, l: 'M8 / M20' }],
+          lines: [[0, 1]],
+          hop: [0, 145, 74],
+          target: { x: 145, y: 74, w: 80, h: 52 }
+        }
+      },
+      {
+        id: 'm33', name: 'Triangulum Galaxy (M33)', catalog: 'M33 / NGC 598', type: 'Spiral Galaxy',
+        category: 'gem', ra: 1.56, dec: 30.66, size: "70' × 41'", distance: '~2.7 Mly', constellation: 'Triangulum',
+        framing: 'A rewarding wide-field context jewel nestled between Andromeda and Triangulum.',
+        desc: 'The third-largest member of our Local Group, packed with bright pink star-forming regions like NGC 604.',
+        fact: 'M33 has no central bar or supermassive black hole, yet it forms stars much faster per area than Andromeda.',
+        hop: 'Look about halfway along a line from Mirach in Andromeda toward Alpha Trianguli.',
+        diagram: {
+          stars: [{ x: 105, y: 55, r: 3.8, l: 'Mirach' }, { x: 195, y: 112, r: 3.4, l: 'α Tri' }, { x: 150, y: 84, r: 2.6, l: 'M33' }],
+          lines: [],
+          hop: [0, 150, 84],
+          target: { x: 150, y: 84, w: 74, h: 48 }
+        }
+      },
+      {
+        id: 'm81_m82', name: "Bode's & Cigar (M81/M82)", catalog: 'M81 / M82', type: 'Galaxy Pair',
+        category: 'gem', ra: 9.93, dec: 69.07, size: "27' × 14'", distance: '~12 Mly', constellation: 'Ursa Major',
+        framing: 'Centers the classic spiral + starburst pair in a wide northern starfield rich with faint IFN dust.',
+        desc: 'Two starkly different galaxies locked in a gravitational dance: the grand spiral M81 and edge-on starburst M82.',
+        fact: 'Deep exposures at 135mm can reveal the ghostly Integrated Flux Nebula (IFN) drifting in front of M81 and M82.',
+        hop: 'Draw a diagonal line across the Big Dipper’s bowl from Phecda through Dubhe and extend it the same distance.',
+        diagram: {
+          stars: [{ x: 95, y: 122, r: 3.4, l: 'Phecda' }, { x: 145, y: 85, r: 4, l: 'Dubhe' }, { x: 195, y: 48, r: 2.7, l: 'M81/M82' }],
+          lines: [],
+          hop: [1, 195, 48],
+          target: { x: 195, y: 48, w: 76, h: 50 }
+        }
+      },
+      {
+        id: 'markarian', name: "Markarian's Chain", catalog: 'M84 / M86 / NGC 4438', type: 'Galaxy Cluster',
+        category: 'gem', ra: 12.46, dec: 13.0, size: '2.5° × 1.5°', distance: '~55 Mly', constellation: 'Virgo',
+        framing: 'Frames dozens of tiny Virgo Cluster galaxies sweeping in a graceful curved chain across the sensor.',
+        desc: 'A dense arc of elliptical and spiral galaxies forming the heart of the Virgo Cluster.',
+        fact: 'A single 135mm wide-field shot of this region can easily capture more than 30 cataloged galaxies.',
+        hop: 'Aim almost exactly halfway between Denebola (tail of Leo) and Vindemiatrix (eastern wing of Virgo).',
+        diagram: {
+          stars: [{ x: 85, y: 88, r: 3.8, l: 'Denebola' }, { x: 215, y: 88, r: 3.5, l: 'Vindemiatrix' }, { x: 150, y: 84, r: 2.6, l: 'Chain' }],
+          lines: [],
+          hop: [0, 150, 84],
+          target: { x: 150, y: 84, w: 80, h: 52 }
+        }
+      },
+      {
+        id: 'leo_triplet', name: 'Leo Triplet', catalog: 'M65 / M66 / NGC 3628', type: 'Galaxy Group',
+        category: 'gem', ra: 11.33, dec: 13.0, size: "45' × 35'", distance: '~35 Mly', constellation: 'Leo',
+        framing: 'A crisp wide-field trio sitting just south of bright Leo anchor stars Chertan and Denebola.',
+        desc: 'Three interacting spiral galaxies—including the famous edge-on Hamburger Galaxy (NGC 3628).',
+        fact: 'Gravitational tugs between the three galaxies have pulled out a massive 300,000-light-year tidal tail from NGC 3628.',
+        hop: 'Locate Chertan and Denebola at the hindquarters of Leo; hop halfway between them and drop slightly south.',
+        diagram: {
+          stars: [{ x: 105, y: 60, r: 3.6, l: 'Chertan' }, { x: 195, y: 88, r: 3.8, l: 'Denebola' }, { x: 142, y: 105, r: 2.6, l: 'Triplet' }],
+          lines: [[0, 1]],
+          hop: [0, 142, 105],
+          target: { x: 142, y: 105, w: 72, h: 48 }
+        }
+      },
+      // --- Winter / Early Spring Pack ---
+      {
+        id: 'seagull', name: 'Seagull Nebula', catalog: 'IC 2177', type: 'Emission Nebula',
+        category: 'filler', ra: 7.08, dec: -10.7, size: '2.0° × 0.7°', distance: '~3,650 ly', constellation: 'Monoceros / Canis Major',
+        framing: 'Center IC 2177 diagonally to capture the glowing wings and the small bright reflection "head" (NGC 2327).',
+        desc: 'A sweeping wing-shaped H II region straddling the border of Monoceros and Canis Major.',
+        fact: 'Its reddish wings are lit by massive young blue-white stars embedded in the central dust ridge.',
+        hop: 'Look about 8° northeast of Sirius, just north of the star Gamma Canis Majoris.',
+        diagram: {
+          stars: [{ x: 110, y: 120, r: 4.8, l: 'Sirius' }, { x: 185, y: 78, r: 3.0, l: 'IC 2177' }, { x: 165, y: 125, r: 3.2, l: 'γ CMa' }],
+          lines: [[0, 2]],
+          hop: [0, 185, 78],
+          target: { x: 185, y: 78, w: 84, h: 56 }
+        }
+      },
+      {
+        id: 'witch_head', name: 'Witch Head Nebula', catalog: 'IC 2118', type: 'Reflection Nebula',
+        category: 'filler', ra: 5.03, dec: -7.2, size: '3.0° × 1.0°', distance: '~900 ly', constellation: 'Eridanus',
+        framing: 'Place Rigel near the left edge so the faint blue Witch Head profile sits cleanly across the frame.',
+        desc: 'A ghostly blue reflection nebula illuminated by the brilliant supergiant star Rigel just outside the frame.',
+        fact: 'Tiny dust grains in IC 2118 scatter blue light far more efficiently than red, giving the nebula its eerie hue.',
+        hop: 'Find Rigel (Orion’s bright blue-white foot) and frame 2.5° west-northwest.',
+        diagram: {
+          stars: [{ x: 195, y: 95, r: 4.6, l: 'Rigel' }, { x: 125, y: 72, r: 2.6, l: 'IC 2118' }],
+          lines: [],
+          hop: [0, 125, 72],
+          target: { x: 125, y: 72, w: 86, h: 58 }
+        }
+      },
+      {
+        id: 'cone_tree', name: 'Cone & Christmas Tree', catalog: 'NGC 2264', type: 'Emission / Dark Nebula',
+        category: 'filler', ra: 6.68, dec: 9.9, size: '1.5° × 1.0°', distance: '~2,300 ly', constellation: 'Monoceros',
+        framing: 'Pair NGC 2264 with Hubble’s Variable Nebula and the surrounding Monoceros dark dust lanes.',
+        desc: 'A vibrant star-forming cluster wrapped in glowing red hydrogen gas, blue reflection dust, and the dark Cone pillar.',
+        fact: 'Over 600 young stars are embedded inside this single glowing nursery.',
+        hop: 'From Betelgeuse, hop east toward Alhena (Gemini); NGC 2264 sits slightly south-southeast of the midpoint.',
+        diagram: {
+          stars: [{ x: 80, y: 95, r: 4.5, l: 'Betelgeuse' }, { x: 215, y: 55, r: 3.6, l: 'Alhena' }, { x: 170, y: 95, r: 2.8, l: 'NGC 2264' }],
+          lines: [],
+          hop: [0, 170, 95],
+          target: { x: 170, y: 95, w: 78, h: 52 }
+        }
+      },
+      {
+        id: 'jellyfish_monkey', name: 'Jellyfish & Monkey Head', catalog: 'IC 443 / NGC 2174', type: 'Supernova / Emission',
+        category: 'filler', ra: 6.23, dec: 21.8, size: '3.0° × 2.5°', distance: '~5,000 ly', constellation: 'Gemini / Orion',
+        framing: 'Landscape orientation easily captures both the Jellyfish (IC 443) and Monkey Head (NGC 2174) in one shot.',
+        desc: 'A fantastic wide-field pairing of a shell-like supernova remnant and a puffy H-alpha emission nebula.',
+        fact: 'IC 443 is a supernova remnant whose shockwave is actively slamming into a dense molecular cloud.',
+        hop: 'Aim directly at Tejat and Propus at the foot of Gemini; the Jellyfish hugs Propus.',
+        diagram: {
+          stars: [{ x: 135, y: 78, r: 3.4, l: 'Propus' }, { x: 195, y: 72, r: 3.6, l: 'Tejat' }, { x: 120, y: 98, r: 2.6, l: 'IC 443' }],
+          lines: [[0, 1]],
+          hop: [0, 120, 98],
+          target: { x: 120, y: 98, w: 84, h: 56 }
+        }
+      },
+      // --- Spring Galaxies & Dark Skies Pack ---
+      {
+        id: 'sombrero', name: 'Sombrero Galaxy (M104)', catalog: 'M104 / NGC 4594', type: 'Spiral Galaxy',
+        category: 'gem', ra: 12.67, dec: -11.6, size: "9' × 4'", distance: '~29 Mly', constellation: 'Virgo',
+        framing: 'A crisp, floating jewel framed nicely with the bright starfield east of Corvus.',
+        desc: 'An almost edge-on galaxy famed for its bright glowing bulge and sharply defined dark dust lane.',
+        fact: 'M104 hosts nearly 2,000 globular clusters—roughly ten times as many as the Milky Way.',
+        hop: 'Follow the line from the eastern side of Corvus (Gienah to Algorab) north-northeast about 5°.',
+        diagram: {
+          stars: [{ x: 110, y: 120, r: 3.4, l: 'Algorab' }, { x: 190, y: 115, r: 3.5, l: 'Spica' }, { x: 138, y: 70, r: 2.5, l: 'M104' }],
+          lines: [],
+          hop: [0, 138, 70],
+          target: { x: 138, y: 70, w: 72, h: 48 }
+        }
+      },
+      {
+        id: 'needle', name: 'Needle Galaxy (NGC 4565)', catalog: 'NGC 4565', type: 'Edge-On Spiral',
+        category: 'gem', ra: 12.6, dec: 25.98, size: "16' × 2'", distance: '~40 Mly', constellation: 'Coma Berenices',
+        framing: 'Center NGC 4565 with the sparkling Coma Star Cluster (Melotte 111) nearby in wide-field context.',
+        desc: 'One of the thinnest, most graceful edge-on spiral galaxies visible from Earth.',
+        fact: 'Its central dust lane bisects the glowing core so cleanly it looks like a glowing cosmic needle.',
+        hop: 'Locate Gamma Comae Berenices and hop just 1.5° east-southeast.',
+        diagram: {
+          stars: [{ x: 125, y: 78, r: 3.4, l: 'γ Com' }, { x: 175, y: 90, r: 2.4, l: 'NGC 4565' }],
+          lines: [],
+          hop: [0, 175, 90],
+          target: { x: 175, y: 90, w: 72, h: 48 }
+        }
+      },
+      {
+        id: 'whale_hockey', name: 'Whale & Hockey Stick', catalog: 'NGC 4631 / 4656', type: 'Galaxy Pair',
+        category: 'gem', ra: 12.71, dec: 32.5, size: "15' × 3'", distance: '~25 Mly', constellation: 'Canes Venatici',
+        framing: 'Captures both interacting galaxies side-by-side inside a quiet Canes Venatici starfield.',
+        desc: 'Two distorted, edge-on galaxies visibly warped by their close gravitational encounter.',
+        fact: 'NGC 4631 (the Whale) is accompanied by a tiny elliptical galaxy (NGC 4627) sitting right above its back like a spout.',
+        hop: 'Look roughly halfway between Cor Caroli in Canes Venatici and Gamma Comae Berenices.',
+        diagram: {
+          stars: [{ x: 155, y: 42, r: 3.8, l: 'Cor Caroli' }, { x: 145, y: 125, r: 3.3, l: 'γ Com' }, { x: 150, y: 84, r: 2.5, l: 'Whale' }],
+          lines: [],
+          hop: [0, 150, 84],
+          target: { x: 150, y: 84, w: 72, h: 48 }
+        }
+      },
+      {
+        id: 'owl_surfboard', name: 'Owl & Surfboard', catalog: 'M97 / M108', type: 'Planetary / Galaxy',
+        category: 'gem', ra: 11.25, dec: 55.0, size: "10' × 8'", distance: '~2,030 ly', constellation: 'Ursa Major',
+        framing: 'A fun odd-couple framing right next to Merak in the bowl of the Big Dipper.',
+        desc: 'Pairs the round glowing Owl Planetary Nebula (M97) with the mottled edge-on Surfboard Galaxy (M108).',
+        fact: 'Although they appear less than a degree apart, M108 is actually 22,000 times farther away than the Owl Nebula.',
+        hop: 'Find Merak (bottom-right star of the Big Dipper’s bowl) and hop 2.5° southeast toward Phecda.',
+        diagram: {
+          stars: [{ x: 105, y: 82, r: 3.8, l: 'Merak' }, { x: 205, y: 98, r: 3.5, l: 'Phecda' }, { x: 138, y: 90, r: 2.6, l: 'M97/M108' }],
+          lines: [[0, 1]],
+          hop: [0, 138, 90],
+          target: { x: 138, y: 90, w: 74, h: 48 }
+        }
+      },
+      // --- Summer Milky Way & Dark Dust Pack ---
+      {
+        id: 'eagle_omega', name: 'Eagle & Omega Nebulae', catalog: 'M16 / M17', type: 'Emission Nebula',
+        category: 'filler', ra: 18.33, dec: -15.0, size: '3.0° × 2.0°', distance: '~5,700 ly', constellation: 'Serpens / Sagittarius',
+        framing: 'Portrait or diagonal framing catches both the Eagle (Pillars of Creation) and the bright Omega/Swan Nebula.',
+        desc: 'Two powerhouse H-alpha emission nebulae set against the dense star clouds of the inner Milky Way.',
+        fact: 'The Eagle Nebula is home to the iconic “Pillars of Creation” towers of cold molecular gas.',
+        hop: 'Start at the top of the Sagittarius Teapot lid (Kaus Borealis) and hop about 10° straight north.',
+        diagram: {
+          stars: [{ x: 150, y: 125, r: 3.6, l: 'Kaus Bor' }, { x: 150, y: 65, r: 2.8, l: 'M16/M17' }],
+          lines: [],
+          hop: [0, 150, 65],
+          target: { x: 150, y: 65, w: 86, h: 56 }
+        }
+      },
+      {
+        id: 'elephants_trunk', name: "Elephant's Trunk (IC 1396)", catalog: 'IC 1396', type: 'Emission / Dark Nebula',
+        category: 'filler', ra: 21.65, dec: 57.5, size: '3.0° × 3.0°', distance: '~2,400 ly', constellation: 'Cepheus',
+        framing: 'Center IC 1396 with the glowing red Garnet Star (Mu Cephei) right on the northern edge.',
+        desc: 'A huge circular emission nebula laced with dark wind-blown globules, including the famous Elephant’s Trunk.',
+        fact: 'The nearby Garnet Star is one of the largest and reddest stars visible to the naked eye.',
+        hop: 'Aim slightly south-southwest of Alderamin in Cepheus toward the deep-red Garnet Star.',
+        diagram: {
+          stars: [{ x: 110, y: 60, r: 3.6, l: 'Alderamin' }, { x: 180, y: 78, r: 3.8, l: 'Garnet ★' }, { x: 162, y: 105, r: 2.6, l: 'IC 1396' }],
+          lines: [],
+          hop: [0, 162, 105],
+          target: { x: 162, y: 105, w: 88, h: 58 }
+        }
+      },
+      {
+        id: 'crescent_tulip', name: 'Crescent & Tulip Nebulae', catalog: 'NGC 6888 / Sh2-101', type: 'Emission Nebula',
+        category: 'filler', ra: 20.1, dec: 36.7, size: '3.5° × 2.5°', distance: '~5,000 ly', constellation: 'Cygnus',
+        framing: 'Runs cleanly along the spine of Cygnus between Sadr and Albireo.',
+        desc: 'A rich band of glowing Cygnus hydrogen featuring the shell-like Crescent Nebula and the delicate Tulip.',
+        fact: 'The Crescent Nebula was formed by a fast stellar wind from a Wolf-Rayet star colliding with gas it shed earlier.',
+        hop: 'Aim along the shaft of the Northern Cross, about one-third of the way from Sadr toward Albireo.',
+        diagram: {
+          stars: [{ x: 150, y: 45, r: 4, l: 'Sadr' }, { x: 150, y: 132, r: 3.4, l: 'Albireo' }, { x: 150, y: 78, r: 2.6, l: 'Crescent' }],
+          lines: [[0, 1]],
+          hop: [0, 150, 78],
+          target: { x: 150, y: 78, w: 84, h: 56 }
+        }
+      },
+      {
+        id: 'cocoon', name: 'Cocoon Nebula (IC 5146)', catalog: 'IC 5146 / B168', type: 'Emission / Dark Nebula',
+        category: 'filler', ra: 21.89, dec: 47.27, size: '2.5° × 1.0°', distance: '~2,500 ly', constellation: 'Cygnus',
+        framing: 'Place the Cocoon at one end so the long winding dark river of Barnard 168 streaks across the frame.',
+        desc: 'A glowing pinkish star-forming knot terminating a striking, ink-black lane of interstellar dust.',
+        fact: 'Barnard 168 is so dense that it blocks nearly all background Milky Way starlight behind it.',
+        hop: 'Follow a line east from Deneb toward Lacerta; the dark lane points straight at the Cocoon.',
+        diagram: {
+          stars: [{ x: 85, y: 80, r: 4.4, l: 'Deneb' }, { x: 195, y: 85, r: 2.8, l: 'IC 5146' }],
+          lines: [],
+          hop: [0, 195, 85],
+          target: { x: 195, y: 85, w: 82, h: 54 }
+        }
+      },
+      {
+        id: 'dark_horse', name: 'Dark Horse & Pipe Nebula', catalog: 'B78 / LDN 1773', type: 'Dark Nebula',
+        category: 'filler', ra: 17.5, dec: -26.0, size: '6.0° × 4.0°', distance: '~450 ly', constellation: 'Ophiuchus',
+        framing: 'Best captured on moonless summer nights with low noise—fills the entire 135mm field with dramatic silhouettes.',
+        desc: 'A massive dark molecular cloud silhouetted against the brilliant golden star clouds of the galactic center.',
+        fact: 'Because it is backlit by millions of stars in the Milky Way core, it stands out even in modest exposures.',
+        hop: 'Aim about halfway between Antares in Scorpius and the spout of the Sagittarius Teapot.',
+        diagram: {
+          stars: [{ x: 85, y: 88, r: 4.5, l: 'Antares' }, { x: 215, y: 98, r: 3.6, l: 'Teapot' }, { x: 150, y: 85, r: 2.8, l: 'Pipe Neb' }],
+          lines: [],
+          hop: [0, 150, 85],
+          target: { x: 150, y: 85, w: 94, h: 62 }
+        }
+      },
+      // --- Fall Emission & Reflection Pack ---
+      {
+        id: 'pacman', name: 'Pacman Nebula', catalog: 'NGC 281', type: 'Emission Nebula',
+        category: 'filler', ra: 0.88, dec: 56.6, size: "35' × 30'", distance: '~9,200 ly', constellation: 'Cassiopeia',
+        framing: 'Fits cleanly just below Schedar in Cassiopeia with rich Milky Way open clusters around it.',
+        desc: 'A bright, crisp emission nebula whose dark dust wedge gives it an unmistakable retro video-game profile.',
+        fact: 'Its core contains IC 1590, a young open cluster whose hottest star is a multiple-star system.',
+        hop: 'Find Schedar in Cassiopeia’s “W” and drop just 1.5° east-southeast.',
+        diagram: {
+          stars: [{ x: 120, y: 65, r: 3.8, l: 'Schedar' }, { x: 175, y: 85, r: 3.6, l: 'Navi' }, { x: 145, y: 95, r: 2.6, l: 'NGC 281' }],
+          lines: [[0, 1]],
+          hop: [0, 145, 95],
+          target: { x: 145, y: 95, w: 78, h: 52 }
+        }
+      },
+      {
+        id: 'wizard', name: 'Wizard Nebula', catalog: 'NGC 7380', type: 'Emission Nebula',
+        category: 'filler', ra: 22.79, dec: 58.1, size: "25' × 25'", distance: '~7,200 ly', constellation: 'Cepheus',
+        framing: 'Frames NGC 7380 comfortably amidst Cepheus’s dense fall Milky Way starfields.',
+        desc: 'A sculpted H II region surrounding the young open cluster NGC 7380, resembling a robed silhouette in wide views.',
+        fact: 'The nebula spans roughly 100 light-years across and is driven by intense ultraviolet radiation.',
+        hop: 'Start at Delta Cephei and hop about 2.5° east-southeast toward Lacerta.',
+        diagram: {
+          stars: [{ x: 120, y: 78, r: 3.6, l: 'δ Cep' }, { x: 175, y: 92, r: 2.6, l: 'NGC 7380' }],
+          lines: [],
+          hop: [0, 175, 92],
+          target: { x: 175, y: 92, w: 78, h: 52 }
+        }
+      },
+      {
+        id: 'iris', name: 'Iris Nebula (NGC 7023)', catalog: 'NGC 7023', type: 'Reflection / Dark Nebula',
+        category: 'filler', ra: 21.02, dec: 68.16, size: '2.5° × 2.0°', distance: '~1,300 ly', constellation: 'Cepheus',
+        framing: 'Best on New Moon nights—captures the glowing blue blossom surrounded by sweeping dark Cepheus dust clouds.',
+        desc: 'A vivid blue reflection nebula cocooned inside dense, winding lanes of dark interstellar dust.',
+        fact: 'The dust around NGC 7023 glows slightly red in places due to photoluminescence from carbon-rich molecules.',
+        hop: 'Look about 3.5° southwest of Alfirk (Beta Cephei).',
+        diagram: {
+          stars: [{ x: 175, y: 65, r: 3.6, l: 'Alfirk' }, { x: 125, y: 102, r: 2.6, l: 'Iris' }],
+          lines: [],
+          hop: [0, 125, 102],
+          target: { x: 125, y: 102, w: 82, h: 54 }
+        }
+      },
+      {
+        id: 'ghost_cass', name: 'Ghost of Cassiopeia', catalog: 'IC 63 / IC 59', type: 'Emission / Reflection',
+        category: 'filler', ra: 0.99, dec: 60.8, size: '1.5° × 1.0°', distance: '~600 ly', constellation: 'Cassiopeia',
+        framing: 'Frame Gamma Cassiopeiae (Navi) right at the center so both ghostly wisps fan out beside it.',
+        desc: 'Delicate reflection and emission arcs being actively sculpted and eroded by nearby Gamma Cassiopeiae.',
+        fact: 'Navi is a rapidly spinning Be star whose fierce ultraviolet glow creates both IC 63 and IC 59.',
+        hop: 'Aim straight at the center star of Cassiopeia’s “W” (Gamma Cassiopeiae / Navi).',
+        diagram: {
+          stars: [{ x: 100, y: 90, r: 3.4, l: 'Schedar' }, { x: 150, y: 68, r: 4.0, l: 'Navi' }, { x: 200, y: 96, r: 3.4, l: 'Ruchbah' }],
+          lines: [[0, 1], [1, 2]],
+          target: { x: 150, y: 68, w: 80, h: 52 }
+        }
+      }
+    ];
+
+    const SHOOTING_GUIDE_STEPS = [
+      {
+        id: 'shoot_setup', title: '1. Setup & Laser Pointer Polar Alignment', camera: 'Level Tripod · Laser Align',
+        items: [
+          'Set tripod legs firmly on flat ground and level the base before mounting the MSM Nomad and counterweight kit.',
+          'Rough-align the tracker toward Polaris using your laser pointer, keeping the beam steady and clear of aircraft.',
+          'Attach the Sony a6500 + Rokinon 135mm f/2, balance the counterweight, and turn tracking ON.'
+        ]
+      },
+      {
+        id: 'shoot_focus', title: '2. Focusing with Bahtinov Mask', camera: 'ISO 3200–6400 · f/2.0 · Live View',
+        items: [
+          'Place the Bahtinov mask over the lens hood and point at a bright 1st-magnitude star (e.g., Vega, Capella, or Rigel).',
+          'Enable Live View Focus Magnifier (11.7×) and adjust the manual focus ring until the center diffraction spike is dead-center between the X spikes.',
+          'Remove the Bahtinov mask immediately after locking focus (and optionally tape the focus ring).'
+        ]
+      },
+      {
+        id: 'shoot_hop', title: '3. Star-Hopping & Framing', camera: 'ISO 1600–3200 · 0.5–1s · f/2.0',
+        items: [
+          'Use short 0.5–1s exposures at ISO 1600–3200 so the frame does not flood with faint stars and anchor stars stay recognizable.',
+          'Compare your camera LCD preview with the target Star-Hop SVG diagram to nudge framing onto your target.',
+          'Once framed, lock the ball head securely and wait 5 seconds for vibrations to settle.'
+        ]
+      },
+      {
+        id: 'shoot_lights', title: '4. Shooting Light Frames', camera: 'ISO 800–1600 · 15–30s · f/2.0–f/2.8',
+        items: [
+          'Start with 15–30s test exposures (forgiving for laser pointer polar alignment on the Nomad at 135mm) and zoom in on corner stars.',
+          'If you notice slight star trailing, drop exposure to 10–15s or bump ISO one stop.',
+          'Run your intervalometer (2–3s delay between shots) and optionally nudge the ball head slightly every 20–30 min to reduce walking noise.'
+        ]
+      },
+      {
+        id: 'shoot_flats', title: '5. Flat Frames (End of Session)', camera: 'Same ISO & Focus · Histogram 40–50%',
+        items: [
+          'Keep focus and aperture completely unchanged from your light frames.',
+          'Place a clean white T-shirt or flat panel over the lens and shoot 30–40 evenly illuminated frames with the histogram peak around 40–50%.'
+        ]
+      },
+      {
+        id: 'shoot_darks', title: '6. Darks & Bias Frames', camera: 'Lens Cap ON · Same ISO & Temp',
+        items: [
+          'Capture 20–30 Dark frames with the lens cap on at the exact same exposure time, ISO, and ambient temperature as your lights.',
+          'Optionally shoot 30–50 Bias frames at the fastest shutter speed (1/4000s) with the lens cap on.'
+        ]
+      }
+    ];
+
+    const PROCESSING_GUIDE_STEPS = [
+      {
+        id: 'proc_stack', title: '1. Auto-Cull, Stack, Drizzle & Crop', accent: 'sky',
+        camera: 'Linear · Stacking Suite · 2× Drizzle',
+        items: [
+          {
+            text: 'Load Lights, Darks, Flats, and Bias into SASPro’s Stacking Suite and let Sub Review automatically reject blurry/wind-shaken subs before Drizzling.',
+            settings: [
+              'Auto-Cull (Whole Frames): Use Stacking Suite Sub Review — frames below the red line automatically get weight 0 (left out of the stack/drizzle), or hand them to Blink Comparator to double-check',
+              'Optional Pre-Check: Blink Comparator (Lights Only) ranks subs by weighted quality score so you can drop obvious cloud/wind duds upfront',
+              'Pixel Rejection: Winsorized Sigma Clipping (2.5–3.0 σ) to remove satellites & hot pixels',
+              'Drizzle: 2× enabled for undersampled a6500 + 135mm data (3× only for deep 150+ well-dithered stacks)',
+              'Edge Crop: Trim dark stacking borders before running ABE',
+              'Save Point (32-bit FITS preserves full linear data): <target>_stack_crop.fit'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'proc_bg', title: '2. Background Extraction (ABE)', accent: 'sky',
+        camera: 'Linear · ABE / RBF · Smoothness 0.5–1.0',
+        items: [
+          {
+            text: 'Run Automatic Background Extraction (ABE) first to flatten light pollution and moonlight gradients so color calibration has a clean, neutral sky.',
+            settings: [
+              'Tool: SASPro Automatic Background Extraction (ABE) (or DBE for tricky gradients)',
+              'Polynomial Degree: 1–2 (linear gradient) or RBF Smoothness: 0.5–1.0',
+              'Samples: 15–30 avoiding bright nebulae/galaxies',
+              'Save Point: <target>_abe.fit'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'proc_color', title: '3. Color Calibration (SSSC)', accent: 'sky',
+        camera: 'Linear · Gaia / ASTAP',
+        items: [
+          {
+            text: 'Plate-solve your flattened linear image (Gaia / ASTAP) and run SSSC to lock in accurate star and nebula colors.',
+            settings: [
+              'Profile: OSC Bayer + Sony/generic QE curve',
+              'White Reference: G2V / Average Spiral',
+              'Background Reference: Small clean sky preview',
+              'Skip Remove Green (SCNR) for now — wait until after stretching so you don’t strip subtle teal/OIII signal',
+              'Save Point: <target>_sssc.fit'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'proc_stars_sep', title: '4. Linear Sharpen & Star Removal', accent: 'sky',
+        camera: 'Linear · Cosmic Clarity + Remove Stars',
+        items: [
+          {
+            text: 'Optionally run a light linear Cosmic Clarity Sharpen pass right before star removal to tighten Nomad tracking drift and prevent dark removal blotches.',
+            settings: [
+              'Tool: Cosmic Clarity Sharpen (while still linear)',
+              'Stellar / Non-Stellar Amount: 0.20–0.35 (Auto-Detect / PSF: On · keep Overlap ≥ 32 px)'
+            ]
+          },
+          {
+            text: 'Run SASPro’s built-in Remove Stars tool to split the image into two independent tracks: Starless and Stars-only.',
+            settings: [
+              'Tool: Built-in Remove Stars (SASPro) · Overlap: 64–128 px',
+              'Work on both files independently through Steps 5–6 until recombining in Step 7',
+              'Save Point (Starless): <target>_starless_lin.fit',
+              'Save Point (Stars): <target>_stars_lin.fit'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'proc_starless', title: '5. Starless Track (Nebula / Galaxy)', accent: 'violet',
+        camera: 'Cosmic Clarity Denoise + Stretch + Curves',
+        items: [
+          {
+            text: 'Run Cosmic Clarity Denoise on the linear Starless image to smooth background noise while preserving faint dust.',
+            settings: [
+              'Denoise Luminance: 0.35–0.55 · Color: 0.45–0.70 (avoid > 0.60 so skies don’t look plastic)',
+              'Nomad Tip: Try Cosmic Clarity’s Walking Noise option if diagonal “rain-streak” noise appears',
+              'Save Point: <target>_starless_cc_lin.fit'
+            ]
+          },
+          {
+            text: 'Apply SASPro Statistical Stretch to transition the Starless image to non-linear without clipping highlights.',
+            settings: [
+              'Target Median: 0.15–0.22 (start ~0.18 for nebulae, ~0.15 for galaxies)',
+              'Linked Stretch: On (after SSSC) · Curves Boost: 0.0–0.2',
+              'IMPORTANT: Turn OFF Auto-Stretch (STF) right after applying so the screen doesn’t turn blinding white'
+            ]
+          },
+          {
+            text: 'Apply gentle S-curve contrast, selective saturation boosts, and optional green cleanup if needed.',
+            settings: [
+              'Shadow Floor: 0.08–0.12 median (never clip to pure black)',
+              'Saturation Boost: 1.15–1.35× · Small 5–15% hue/sat increments',
+              'Optional Remove Green (SCNR): 0.25–0.50 ONLY if a greenish tint remains after stretching',
+              'Save Point: <target>_starless_final.fit'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'proc_stars_only', title: '6. Stars-Only Track', accent: 'violet',
+        camera: 'SASPro Star Stretch · Color & Size Control',
+        items: [
+          {
+            text: 'Run SASPro’s built-in Star Stretch directly on your linear Stars-only image to stretch, preserve star colors, and keep dense 135mm starfields controlled in one pass.',
+            settings: [
+              'Tool: SASPro Star Stretch (on linear <target>_stars_lin.fit)',
+              'Stretch Amount: 4.0–5.5 (keep modest so Milky Way stars don’t overpower faint nebulae)',
+              'Color Boost: 1.10–1.25× to bring out SSSC-calibrated blue & gold star hues',
+              'Check Remove Green / SCNR inside Star Stretch if stars show a greenish cast',
+              'Save Point: <target>_stars_final.fit'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'proc_recombine', title: '7. Recombine, Final Check & Export', accent: 'emerald',
+        camera: 'Non-Linear · Screen Blend · 16-bit TIFF / JPG',
+        items: [
+          {
+            text: 'Recombine your stretched Starless and Stars-only images using Image Combine (Screen blend) and do a final polish.',
+            settings: [
+              'Blend Mode: Screen',
+              'Easy Star Fix: If stars look too bright/dense, just reopen <target>_stars_lin.fit and re-run Star Stretch slightly lower (e.g. 3.5–4.5) instead of starting over',
+              'Final Cosmic Clarity Polish (optional): Light Denoise 0.15–0.25',
+              'Save Point (Master): <target>_final.fit',
+              'Export (Archive): <target>_final.tif (16-bit TIFF)',
+              'Export (Share): <target>_final.jpg (90–95% JPG)'
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // 2. ASTRONOMY & FORMATTING HELPERS (12-HOUR UNIVERSAL)
+    // =========================================================
+    let weatherByDate = {};
+    let weatherUpdatedAt = null;
+    let weatherFromCache = false;
+    let deferredInstallPrompt = null;
+    let swActive = false;
+    let activeFilter = 'all';
+    let selectedDayIdx = 0;
+    const WX_CACHE_KEY = 'rok135_wx_cache_v1';
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function format12h(date) {
+      let h = date.getHours();
+      const m = date.getMinutes().toString().padStart(2, '0');
+      const suf = h >= 12 ? 'p' : 'a';
+      h = h % 12 || 12;
+      return `${h}:${m}${suf}`;
+    }
+
+    function formatHour12h(h24) {
+      const suf = h24 >= 12 ? 'p' : 'a';
+      const h = h24 % 12 || 12;
+      return `${h}:00${suf}`;
+    }
+
+    function getDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getMoonPhaseInfo(date) {
+      // Accurate synodic cycle anchored to known New Moon (2025-01-29 12:36 UTC)
+      const knownNew = Date.UTC(2025, 0, 29, 12, 36, 0);
+      const synodic = 29.53058867;
+      const daysSince = (date.getTime() - knownNew) / 86400000;
+      const phase = ((daysSince % synodic) + synodic) % synodic / synodic; // 0..1
+      const illum = Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100);
+
+      let label = 'New';
+      if (illum <= 3) label = 'New';
+      else if (phase < 0.22) label = 'Wax Cres';
+      else if (phase < 0.28) label = '1st Qtr';
+      else if (phase < 0.47) label = 'Wax Gib';
+      else if (illum >= 97) label = 'Full';
+      else if (phase < 0.72) label = 'Wan Gib';
+      else if (phase < 0.78) label = 'Last Qtr';
+      else label = 'Wan Cres';
+
+      return { phase, illum, label };
+    }
+
+    // Fixed SVG moon phase renderer (accurate for Waxing & Waning Crescent/Gibbous)
+    function renderMoonSVG(phase, illum, size = 34) {
+      const r = size / 2 - 2;
+      const cx = size / 2;
+      const cy = size / 2;
+      if (illum <= 2) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+        </svg>`;
+      }
+      if (illum >= 98) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+        </svg>`;
+      }
+      const isWaxing = phase < 0.5;
+      const rx = Math.abs(Math.cos(2 * Math.PI * phase)) * r;
+      const sweepOuter = isWaxing ? 1 : 0;
+      const isCrescent = (isWaxing && phase < 0.25) || (!isWaxing && phase > 0.75);
+      const sweepInner = isCrescent ? (isWaxing ? 0 : 1) : (isWaxing ? 1 : 0);
+
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+        <path d="M ${cx} ${cy - r}
+                 A ${r} ${r} 0 0 ${sweepOuter} ${cx} ${cy + r}
+                 A ${rx} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z"
+              fill="#e2e8f0"/>
+      </svg>`;
+    }
+
+    // Solar depression math for accurate Sunset, Sunrise (-0.833°), and Astronomical Twilight (-18°) at Granby, CO
+    function getDarkWindow(date) {
+      const d = new Date(date);
+      d.setHours(12, 0, 0, 0);
+      const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+      const rad = Math.PI / 180;
+
+      // Solar declination & equation of time (minutes)
+      const decl = -23.44 * Math.cos(rad * (360 / 365) * (doy + 10));
+      const b = rad * (360 / 365) * (doy - 81);
+      const eotMin = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+
+      // Local timezone offset in hours (automatically handles MST -7 / MDT -6)
+      const tzOffsetHours = -d.getTimezoneOffset() / 60;
+      const solarNoon = 12 + tzOffsetHours - (LON / 15) - (eotMin / 60);
+
+      function hourAngleForAlt(altDeg) {
+        const cosH = (Math.sin(altDeg * rad) - Math.sin(LAT * rad) * Math.sin(decl * rad)) /
+                     (Math.cos(LAT * rad) * Math.cos(decl * rad));
+        const clamped = Math.max(-1, Math.min(1, cosH));
+        return (Math.acos(clamped) / rad) / 15; // hours
+      }
+
+      function hoursToDate(base, decHours) {
+        const out = new Date(base);
+        const norm = ((decHours % 24) + 24) % 24;
+        const hrs = Math.floor(norm);
+        const mins = Math.round((norm - hrs) * 60);
+        out.setHours(hrs, mins, 0, 0);
+        return out;
+      }
+
+      const haSun = hourAngleForAlt(-0.833);
+      const haAstro = hourAngleForAlt(-18);
+
+      const sunset = hoursToDate(d, solarNoon + haSun);
+      const sunrise = hoursToDate(d, solarNoon - haSun);
+      const astroDusk = hoursToDate(d, solarNoon + haAstro);
+      const astroDawn = hoursToDate(d, solarNoon - haAstro);
+
+      return {
+        label: `${format12h(astroDusk)}–${format12h(astroDawn)}`,
+        sunset,
+        sunrise,
+        astroDuskHours: ((solarNoon + haAstro) % 24 + 24) % 24,
+        astroDawnHours: ((solarNoon - haAstro) % 24 + 24) % 24
+      };
+    }
+
+    // Exact Altitude & Azimuth for any RA (hours) and Dec (degrees) at Granby, CO
+    function getAltAz(raHours, decDeg, dateObj) {
+      const rad = Math.PI / 180;
+      const jd = dateObj.getTime() / 86400000 + 2440587.5;
+      const d = jd - 2451545.0;
+      const gmst = ((18.697374558 + 24.06570982441908 * d) % 24 + 24) % 24;
+      const lst = ((gmst + LON / 15) % 24 + 24) % 24;
+      const haDeg = (lst - raHours) * 15;
+
+      const ha = haDeg * rad;
+      const dec = decDeg * rad;
+      const lat = LAT * rad;
+
+      const sinAlt = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha);
+      const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt))) / rad;
+
+      const y = -Math.sin(ha) * Math.cos(dec);
+      const x = Math.sin(dec) * Math.cos(lat) - Math.cos(dec) * Math.sin(lat) * Math.cos(ha);
+      const az = ((Math.atan2(y, x) / rad) + 360) % 360;
+
+      return { alt, az };
+    }
+
+    // Low-precision lunar equatorial coordinates (~1° accuracy, ideal for nightly curves)
+    function getMoonRaDec(dateObj) {
+      const rad = Math.PI / 180;
+      const jd = dateObj.getTime() / 86400000 + 2440587.5;
+      const d = jd - 2451545.0;
+
+      const L = (218.316 + 13.176396 * d) % 360;
+      const M = (134.963 + 13.064993 * d) % 360;
+      const F = (93.272 + 13.229350 * d) % 360;
+
+      const lon = (L + 6.289 * Math.sin(M * rad)) * rad;
+      const latEcl = (5.128 * Math.sin(F * rad)) * rad;
+      const eps = (23.439 - 0.0000004 * d) * rad;
+
+      const sinDec = Math.sin(latEcl) * Math.cos(eps) + Math.cos(latEcl) * Math.sin(eps) * Math.sin(lon);
+      const dec = Math.asin(Math.max(-1, Math.min(1, sinDec))) / rad;
+
+      const y = Math.sin(lon) * Math.cos(eps) - Math.tan(latEcl) * Math.sin(eps);
+      const x = Math.cos(lon);
+      const raHours = (((Math.atan2(y, x) / rad) + 360) % 360) / 15;
+
+      return { ra: raHours, dec };
+    }
+
+    function getCompassDir(az) {
+      const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+      return dirs[Math.round((((az % 360) + 360) % 360) / 22.5) % 16];
+    }
+
+    function getAngularSep(ra1H, dec1D, ra2H, dec2D) {
+      const rad = Math.PI / 180;
+      const a1 = ra1H * 15 * rad, d1 = dec1D * rad;
+      const a2 = ra2H * 15 * rad, d2 = dec2D * rad;
+      const cosSep = Math.sin(d1) * Math.sin(d2) + Math.cos(d1) * Math.cos(d2) * Math.cos(a1 - a2);
+      return Math.round(Math.acos(Math.max(-1, Math.min(1, cosSep))) / rad);
+    }
+
+    // LST-based peak altitude & midnight transit calculation for Granby, CO
+    function getTargetSeasonStats(target, date) {
+      const doy = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+      const lstMidnight = ((doy / 365.25) * 24 + 6.7) % 24;
+      const ha = Math.abs(((target.ra - lstMidnight + 36) % 24) - 12);
+      const maxCulminationAlt = 90 - Math.abs(LAT - target.dec);
+      const visiblePenalty = Math.max(0, (ha - 3.5) * 8);
+      return {
+        alt: Math.round(Math.max(0, maxCulminationAlt - visiblePenalty)),
+        transitOffsetHours: ha
+      };
+    }
+
+    function getTargetsForNight(date) {
+      const moon = getMoonPhaseInfo(date);
+      const isDarkMoon = moon.illum <= 35;
+
+      return TARGETS
+        .filter(t => activeFilter === 'all' || t.category === activeFilter)
+        .map(t => {
+          const stats = getTargetSeasonStats(t, date);
+          const isEmission = t.type.toLowerCase().includes('emission') || t.type.toLowerCase().includes('supernova');
+          const moonIdeal = isEmission || isDarkMoon;
+          return { ...t, alt: stats.alt, transitOffset: stats.transitOffsetHours, moonIdeal };
+        })
+        // Allow southern horizon gems (Dec < -5°, e.g. Rho Ophiuchi / Lagoon / Eagle) when they peak ≥ 22° near midnight
+        .filter(t => {
+          if (!t.moonIdeal) return false;
+          if (t.dec < -5) {
+            return t.transitOffset <= 1.85 && t.alt >= 22;
+          }
+          return t.transitOffset <= 2.25 && t.alt >= 40;
+        })
+        .sort((a, b) => a.transitOffset - b.transitOffset || b.alt - a.alt);
+    }
+
+    function getCloudClass(pct) {
+      if (pct < 25) return 'text-emerald-300';
+      if (pct < 60) return 'text-amber-300';
+      return 'text-rose-400';
+    }
+
+    function getWindClass(gust) {
+      if (gust < 8) return 'text-emerald-300';
+      if (gust < 15) return 'text-amber-300';
+      return 'text-rose-400';
+    }
+
+    function renderSunMoonWaveSVG(moonPhase, darkWin) {
+      const w = DAY_WIDTH;
+      const h = 64;
+      const mid = h / 2 + 2;
+      let sunPath = '';
+      let moonPath = '';
+      const steps = 20;
+      const moonShift = moonPhase * Math.PI * 2;
+      for (let i = 0; i <= steps; i++) {
+        const x = (i / steps) * w;
+        const t = (i / steps) * Math.PI * 2;
+        const sy = mid - Math.sin(t + Math.PI * 0.5) * 20;
+        const my = mid - Math.sin(t + Math.PI * 0.5 - moonShift) * 18;
+        sunPath += (i === 0 ? 'M' : 'L') + `${x.toFixed(1)},${sy.toFixed(1)} `;
+        moonPath += (i === 0 ? 'M' : 'L') + `${x.toFixed(1)},${my.toFixed(1)} `;
+      }
+      return `
+        <div class="flex items-center justify-between px-1.5 pt-1 text-[10px] font-mono text-amber-300/90">
+          <span>↓${format12h(darkWin.sunset)}</span>
+          <span>↑${format12h(darkWin.sunrise)}</span>
+        </div>
+        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="block">
+          <line x1="0" y1="${mid}" x2="${w}" y2="${mid}" stroke="#334155" stroke-dasharray="2,2" stroke-width="1"/>
+          <path d="${sunPath}" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
+          <path d="${moonPath}" fill="none" stroke="#94a3b8" stroke-dasharray="3,2" stroke-width="1.4"/>
+        </svg>
+      `;
+    }
+
+    // =========================================================
+    // 4. WEATHER FETCH + OFFLINE CACHE (OPEN-METEO)
+    // =========================================================
+    function formatCacheAge(ts) {
+      if (!ts) return '';
+      const mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
+      if (mins < 1) return 'just now';
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.round(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return `${Math.round(hrs / 24)}d ago`;
+    }
+
+    function updateConnectionStatus() {
+      const badge = document.getElementById('wxStatusBadge');
+      const cacheStatus = document.getElementById('installCacheStatus');
+      const isOnline = navigator.onLine !== false;
+      const hasData = Object.keys(weatherByDate).length > 0;
+      const age = formatCacheAge(weatherUpdatedAt);
+
+      if (badge) {
+        if (!isOnline) {
+          badge.className = 'rounded-full border border-amber-500/40 bg-amber-950/40 px-2.5 py-0.5 font-mono text-[10px] font-medium text-amber-300';
+          badge.textContent = hasData ? `Offline · Cached ${age}` : 'Offline · Astro-Only';
+        } else if (weatherFromCache && hasData) {
+          badge.className = 'rounded-full border border-sky-500/35 bg-sky-950/35 px-2.5 py-0.5 font-mono text-[10px] font-medium text-sky-300';
+          badge.textContent = `Cached · ${age}`;
+        } else if (hasData) {
+          badge.className = 'rounded-full border border-emerald-500/30 bg-emerald-950/35 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300';
+          badge.textContent = `Live · ${age || 'just now'}`;
+        } else {
+          badge.className = 'rounded-full border border-slate-700 bg-slate-800/70 px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-300';
+          badge.textContent = 'Astro-Only';
+        }
+      }
+
+      if (cacheStatus) {
+        cacheStatus.textContent = hasData ? `Saved (${age || 'just now'})` : 'No weather cached yet';
+      }
+    }
+
+    function loadCachedWeather() {
+      try {
+        const raw = localStorage.getItem(WX_CACHE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.weatherByDate && typeof parsed.weatherByDate === 'object') {
+          weatherByDate = parsed.weatherByDate;
+          weatherUpdatedAt = parsed.updatedAt || null;
+          weatherFromCache = true;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function saveCachedWeather() {
+      try {
+        localStorage.setItem(WX_CACHE_KEY, JSON.stringify({
+          updatedAt: weatherUpdatedAt,
+          weatherByDate
+        }));
+      } catch (e) {}
+    }
+
+    async function fetchWeather() {
+      const icon = document.getElementById('refreshIcon');
+      if (navigator.onLine === false) {
+        weatherFromCache = true;
+        updateConnectionStatus();
+        buildTimeline();
+        return;
+      }
+
+      if (icon) icon.classList.add('animate-spin');
+      try {
+        // Fetch 8 days so Day 7's evening pairs cleanly with Day 8's pre-dawn hours (12a–4a)
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=cloud_cover,temperature_2m,wind_speed_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDenver&forecast_days=8`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const freshWeather = {};
+        if (data && data.hourly && data.hourly.time) {
+          const times = data.hourly.time;
+          const byDate = {};
+          for (let i = 0; i < times.length; i++) {
+            const [dStr, tStr] = times[i].split('T');
+            const hour = parseInt(tStr.split(':')[0], 10);
+            if (!byDate[dStr]) byDate[dStr] = [];
+            byDate[dStr].push({
+              hour,
+              cloud: Math.round(data.hourly.cloud_cover[i] ?? 0),
+              temp: Math.round(data.hourly.temperature_2m[i] ?? 0),
+              wind: Math.round(data.hourly.wind_speed_10m[i] ?? 0),
+              gust: Math.round(data.hourly.wind_gusts_10m[i] ?? 0)
+            });
+          }
+
+          const dateKeys = Object.keys(byDate).sort();
+          // Pair evening (20:00–23:00) of each date with pre-dawn (00:00–04:00) of the following morning
+          for (let idx = 0; idx < Math.min(7, dateKeys.length); idx++) {
+            const dStr = dateKeys[idx];
+            const nextStr = dateKeys[idx + 1];
+            const evening = (byDate[dStr] || []).filter(h => h.hour >= 20);
+            const preDawn = nextStr ? (byDate[nextStr] || []).filter(h => h.hour <= 4) : [];
+            const sample = [...evening, ...preDawn];
+            if (!sample.length) continue;
+
+            const cloudAvg = Math.round(sample.reduce((s, x) => s + x.cloud, 0) / sample.length);
+            const windAvg = Math.round(sample.reduce((s, x) => s + x.wind, 0) / sample.length);
+            const windGustMax = Math.max(...sample.map(x => x.gust));
+            const tempMin = Math.min(...sample.map(x => x.temp));
+            freshWeather[dStr] = { cloudAvg, windAvg, windGustMax, tempMin, hours: sample };
+          }
+        }
+        if (Object.keys(freshWeather).length > 0) {
+          weatherByDate = freshWeather;
+          weatherUpdatedAt = Date.now();
+          weatherFromCache = false;
+          saveCachedWeather();
+        }
+      } catch (err) {
+        console.warn('Weather fetch failed (using offline cache if available):', err);
+        weatherFromCache = true;
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+        updateConnectionStatus();
+        buildTimeline();
+      }
+    }
+
+    // =========================================================
+    // 4B. PWA INSTALL FLOW & SERVICE WORKER
+    // =========================================================
+    function openInstallModal() {
+      updateConnectionStatus();
+      updateSwStatus();
+      const nativeBtn = document.getElementById('btnNativeInstall');
+      if (nativeBtn) {
+        nativeBtn.classList.toggle('hidden', !deferredInstallPrompt);
+        nativeBtn.classList.toggle('flex', !!deferredInstallPrompt);
+      }
+      const modal = document.getElementById('installModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeInstallModal() {
+      const modal = document.getElementById('installModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function updateSwStatus() {
+      const badge = document.getElementById('swStatusBadge');
+      if (!badge) return;
+      if (swActive) {
+        badge.className = 'rounded-full border border-emerald-500/40 bg-emerald-950/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300';
+        badge.textContent = 'Zero-Signal Ready';
+      } else if (!('serviceWorker' in navigator)) {
+        badge.className = 'rounded-full border border-slate-700 bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-400';
+        badge.textContent = 'Unsupported Browser';
+      } else {
+        badge.className = 'rounded-full border border-amber-500/35 bg-amber-950/40 px-2 py-0.5 font-mono text-[10px] text-amber-300';
+        badge.textContent = 'Caching…';
+      }
+    }
+
+    function registerOfflineServiceWorker() {
+      if (!('serviceWorker' in navigator)) {
+        updateSwStatus();
+        return;
+      }
+      // Only register on real http(s) origins (skip file:// or sandboxed preview blobs)
+      if (!window.location.protocol.startsWith('http')) {
+        updateSwStatus();
+        return;
+      }
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then((reg) => {
+          if (reg.active || navigator.serviceWorker.controller) {
+            swActive = true;
+            updateSwStatus();
+          }
+          return navigator.serviceWorker.ready;
+        })
+        .then(() => {
+          swActive = true;
+          updateSwStatus();
+        })
+        .catch(() => {
+          swActive = false;
+          updateSwStatus();
+        });
+    }
+
+    function initPWA() {
+      // 1. Hide Install button if already running as installed standalone app
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const btnInstall = document.getElementById('btnInstall');
+      if (isStandalone && btnInstall) {
+        btnInstall.classList.add('hidden');
+      }
+
+      // 2. Capture Android/Desktop native install prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (btnInstall) btnInstall.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (btnInstall) btnInstall.classList.add('hidden');
+        closeInstallModal();
+      });
+
+      // 3. Wire Install button & modal controls
+      if (btnInstall) {
+        btnInstall.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch (e) {}
+            deferredInstallPrompt = null;
+          } else {
+            openInstallModal();
+          }
+        });
+      }
+
+      const btnNativeInstall = document.getElementById('btnNativeInstall');
+      if (btnNativeInstall) {
+        btnNativeInstall.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try { await deferredInstallPrompt.userChoice; } catch (e) {}
+          deferredInstallPrompt = null;
+          closeInstallModal();
+        });
+      }
+
+      const installClose = document.getElementById('installModalClose');
+      if (installClose) installClose.addEventListener('click', closeInstallModal);
+      const installModal = document.getElementById('installModal');
+      if (installModal) {
+        installModal.addEventListener('click', (e) => {
+          if (e.target.id === 'installModal') closeInstallModal();
+        });
+      }
+
+      // 4. Live online/offline listeners & RMNP Service Worker registration
+      registerOfflineServiceWorker();
+
+      window.addEventListener('online', () => {
+        updateConnectionStatus();
+        fetchWeather();
+      });
+      window.addEventListener('offline', () => {
+        weatherFromCache = true;
+        updateConnectionStatus();
+      });
+    }
+
+    // =========================================================
+    // 5. TIMELINE MATRIX & OVERNIGHT DETAIL PANEL
+    // =========================================================
+    function buildTimeline() {
+      const container = document.getElementById('timelineDays');
+      if (!container) return;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const frag = document.createDocumentFragment();
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      for (let i = 0; i < TOTAL_DAYS; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const key = getDateKey(d);
+        const wx = weatherByDate[key];
+        const moon = getMoonPhaseInfo(d);
+        const darkWin = getDarkWindow(d);
+        const targets = getTargetsForNight(d);
+        const isSelected = i === selectedDayIdx;
+        const isToday = i === 0;
+        const isNewMonth = d.getDate() === 1 && i > 0;
+
+        const col = document.createElement('div');
+        col.className = `day-col flex shrink-0 cursor-pointer flex-col border-r border-slate-800/70 transition-colors ${
+          isSelected ? 'bg-sky-500/[0.07] ring-1 ring-inset ring-sky-500/40' : 'hover:bg-slate-800/25'
+        }`;
+        col.style.width = `${DAY_WIDTH}px`;
+        col.dataset.dayIdx = String(i);
+
+        // Date cell (54px)
+        const dateHeader = `
+          <div class="flex h-[54px] flex-col items-center justify-center border-b border-slate-800/70 px-1.5 ${
+            isSelected ? 'bg-sky-500/15' : isNewMonth ? 'bg-slate-800/40' : ''
+          }">
+            <div class="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider ${
+              isToday ? 'text-sky-400' : 'text-slate-400'
+            }">
+              <span>${isToday ? 'Tonight' : dayNames[d.getDay()]}</span>
+              ${moon.illum <= 3 ? '<span class="h-1.5 w-1.5 rounded-full bg-emerald-400" title="New Moon"></span>' : ''}
+            </div>
+            <div class="text-xs font-semibold text-white">
+              ${monthNames[d.getMonth()]} ${d.getDate()}${isNewMonth ? ` '${String(d.getFullYear()).slice(-2)}` : ''}
+            </div>
+          </div>
+        `;
+
+        // Moon phase cell (78px)
+        const moonCell = `
+          <div class="flex h-[78px] flex-col items-center justify-center gap-0.5 border-b border-slate-800/70 px-1">
+            ${renderMoonSVG(moon.phase, moon.illum, 34)}
+            <div class="font-mono text-[10px] font-semibold ${moon.illum <= 25 ? 'text-emerald-300' : moon.illum >= 75 ? 'text-amber-300' : 'text-slate-300'}">${moon.illum}%</div>
+            <div class="text-[9px] text-slate-400">${moon.label}</div>
+          </div>
+        `;
+
+        // Astro darkness cell (34px)
+        const darkCell = `
+          <div class="flex h-[34px] items-center justify-center border-b border-slate-800/70 px-1 font-mono text-[10px] text-indigo-300/90">
+            ${darkWin.label}
+          </div>
+        `;
+
+        // Weather cells (38px each) or Astro-Only hatched state
+        const cloudCell = wx
+          ? `<div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-xs font-semibold ${getCloudClass(wx.cloudAvg)}">${wx.cloudAvg}%</div>`
+          : `<div class="astro-hatched flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-[10px] text-slate-500">—</div>`;
+
+        const windCell = wx
+          ? `<div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-[11px] font-semibold ${getWindClass(wx.windGustMax)}" title="Avg ${wx.windAvg} mph · Gusts ${wx.windGustMax} mph">${wx.windAvg}/${wx.windGustMax}<span class="ml-0.5 text-[9px] font-normal text-slate-400">mph</span></div>`
+          : `<div class="astro-hatched flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-[10px] text-slate-500">—</div>`;
+
+        const tempCell = wx
+          ? `<div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-xs font-medium text-slate-200">${wx.tempMin}°F</div>`
+          : `<div class="astro-hatched flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-[10px] text-slate-500">—</div>`;
+
+        // Sun / Moon wave cell (96px)
+        const waveCell = `
+          <div class="h-[96px] overflow-hidden border-b border-slate-800/70">
+            ${renderSunMoonWaveSVG(moon.phase, darkWin)}
+          </div>
+        `;
+
+        // Recommended targets list
+        const targetsHtml = targets.length
+          ? targets.map((t, idx) => {
+              const isTop = idx === 0;
+              const chipCls = isTop
+                ? 'border-emerald-500/50 bg-emerald-950/35 text-emerald-100 hover:bg-emerald-900/45'
+                : t.category === 'gem'
+                  ? 'border-amber-500/30 bg-amber-950/20 text-amber-100 hover:bg-amber-900/30'
+                  : 'border-slate-700/80 bg-slate-800/55 text-slate-100 hover:bg-slate-700/60';
+              return `
+                <button type="button" data-target-id="${t.id}" class="target-chip w-full rounded-lg border px-2 py-1.5 text-left transition active:scale-[0.98] ${chipCls}">
+                  <div class="flex items-start justify-between gap-1">
+                    <span class="line-clamp-2 text-[11px] font-semibold leading-tight">${escapeHtml(t.name)}</span>
+                    ${isTop ? '<span class="shrink-0 rounded bg-emerald-500/25 px-1 py-0.5 font-mono text-[9px] font-bold text-emerald-300">#1</span>' : ''}
+                  </div>
+                  <div class="mt-0.5 flex items-center justify-between font-mono text-[9px] text-slate-400">
+                    <span>${t.alt}° peak</span>
+                    <span class="${t.category === 'gem' ? 'text-amber-300/90' : 'text-sky-300/90'}">${t.category === 'gem' ? 'Gem' : 'Wide'}</span>
+                  </div>
+                </button>
+              `;
+            }).join('')
+          : `<div class="rounded-lg border border-dashed border-slate-800 px-2 py-3 text-center text-[10px] text-slate-500">${moon.illum > 35 ? 'Bright Moon' : 'No matches'}</div>`;
+
+        col.innerHTML = `
+          ${dateHeader}
+          ${moonCell}
+          ${darkCell}
+          ${cloudCell}
+          ${windCell}
+          ${tempCell}
+          ${waveCell}
+          <div class="flex flex-1 flex-col gap-1.5 p-1.5">${targetsHtml}</div>
+        `;
+
+        frag.appendChild(col);
+      }
+
+      container.innerHTML = '';
+      container.appendChild(frag);
+      renderDetailStrip(selectedDayIdx);
+    }
+
+    function selectDay(idx) {
+      const prevCol = document.querySelector(`.day-col[data-day-idx="${selectedDayIdx}"]`);
+      if (prevCol) {
+        prevCol.classList.remove('bg-sky-500/[0.07]', 'ring-1', 'ring-inset', 'ring-sky-500/40');
+        prevCol.classList.add('hover:bg-slate-800/25');
+        const prevHead = prevCol.firstElementChild;
+        if (prevHead) prevHead.classList.remove('bg-sky-500/15');
+      }
+
+      selectedDayIdx = idx;
+
+      const nextCol = document.querySelector(`.day-col[data-day-idx="${selectedDayIdx}"]`);
+      if (nextCol) {
+        nextCol.classList.add('bg-sky-500/[0.07]', 'ring-1', 'ring-inset', 'ring-sky-500/40');
+        nextCol.classList.remove('hover:bg-slate-800/25');
+        const nextHead = nextCol.firstElementChild;
+        if (nextHead) nextHead.classList.add('bg-sky-500/15');
+      }
+
+      renderDetailStrip(selectedDayIdx);
+    }
+
+    function renderDetailStrip(dayIdx) {
+      const titleEl = document.getElementById('detailTitle');
+      const subEl = document.getElementById('detailSubtitle');
+      const hoursEl = document.getElementById('detailHours');
+      if (!titleEl || !subEl || !hoursEl) return;
+
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + dayIdx);
+
+      const dateLabel = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      const moon = getMoonPhaseInfo(d);
+      const darkWin = getDarkWindow(d);
+      const wx = weatherByDate[getDateKey(d)];
+
+      titleEl.textContent = `Overnight Detail · ${dateLabel}`;
+      subEl.textContent = `Darkness ${darkWin.label} · Moon ${moon.illum}% (${moon.label})`;
+
+      if (!wx || !wx.hours || !wx.hours.length) {
+        hoursEl.innerHTML = `
+          <div class="w-full rounded-xl border border-dashed border-slate-800 bg-[#0b0e15] px-4 py-3 text-xs text-slate-400">
+            <span class="font-semibold text-slate-300">Astro-Only Planning Mode:</span> Hourly weather data is available for the next 7 nights. Moon phase, darkness window, and seasonal target recommendations above remain 100% active.
+          </div>
+        `;
+        return;
+      }
+
+      hoursEl.innerHTML = wx.hours.map(h => {
+        const go = h.cloud < 25 && h.gust < 10;
+        const warn = !go && h.cloud < 55 && h.gust < 15;
+        const statusCls = go
+          ? 'border-emerald-500/35 bg-emerald-950/20'
+          : warn
+            ? 'border-amber-500/35 bg-amber-950/20'
+            : 'border-rose-500/30 bg-rose-950/15';
+        const dotCls = go ? 'bg-emerald-400' : warn ? 'bg-amber-400' : 'bg-rose-400';
+
+        return `
+          <div class="min-w-[106px] shrink-0 rounded-xl border p-2.5 ${statusCls}">
+            <div class="mb-1.5 flex items-center justify-between">
+              <span class="font-mono text-xs font-semibold text-white">${formatHour12h(h.hour)}</span>
+              <span class="h-2 w-2 rounded-full ${dotCls}" title="${go ? 'Nomad Go' : warn ? 'Marginal' : 'No-Go'}"></span>
+            </div>
+            <div class="space-y-1 font-mono text-[11px]">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Clouds</span>
+                <span class="font-semibold ${getCloudClass(h.cloud)}">${h.cloud}%</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Wind</span>
+                <span class="font-semibold ${getWindClass(h.gust)}">${h.wind}/${h.gust}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Temp</span>
+                <span class="text-slate-200">${h.temp}°F</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 6. TARGET DETAIL DRAWER, ALTITUDE CURVE, STAR-HOP & CHECKLISTS
+    // =========================================================
+    function renderNightAltitudeCurve(target, dayDate) {
+      const dateEl = document.getElementById('modalAltDate');
+      const summaryEl = document.getElementById('modalAltSummary');
+      const svgEl = document.getElementById('modalAltSvg');
+      const threshEl = document.getElementById('modalAltThresholdLabel');
+      if (!svgEl) return;
+
+      const base = new Date(dayDate);
+      base.setHours(0, 0, 0, 0);
+      const darkWin = getDarkWindow(base);
+      const moonInfo = getMoonPhaseInfo(base);
+      const minClearance = target.dec < -5 ? 22 : 40;
+
+      if (dateEl) {
+        dateEl.textContent = base.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+      if (threshEl) {
+        threshEl.textContent = `${minClearance}° Horizon Line`;
+      }
+
+      // Sample 6:00p (18.0) -> 7:00a (31.0) in 30-min steps (27 points)
+      const startH = 18;
+      const endH = 31;
+      const stepH = 0.5;
+      const duskH = darkWin.astroDuskHours >= 12 ? darkWin.astroDuskHours : darkWin.astroDuskHours + 24;
+      const dawnH = darkWin.astroDawnHours + 24;
+
+      const samples = [];
+      let peakAlt = -90;
+      let peakAz = 180;
+      let peakDate = new Date(base);
+      let darkPeakAlt = -90;
+      let darkPeakAz = 180;
+      let darkPeakDate = null;
+      let primeDarkHours = 0;
+
+      for (let h = startH; h <= endH + 0.001; h += stepH) {
+        const dt = new Date(base.getTime() + h * 3600000);
+        const tPos = getAltAz(target.ra, target.dec, dt);
+        const mRaDec = getMoonRaDec(dt);
+        const mPos = getAltAz(mRaDec.ra, mRaDec.dec, dt);
+        const inDark = h >= duskH && h <= dawnH;
+
+        samples.push({ h, dt, alt: tPos.alt, az: tPos.az, moonAlt: mPos.alt, inDark });
+
+        if (tPos.alt > peakAlt) {
+          peakAlt = tPos.alt;
+          peakAz = tPos.az;
+          peakDate = dt;
+        }
+        if (inDark && tPos.alt > darkPeakAlt) {
+          darkPeakAlt = tPos.alt;
+          darkPeakAz = tPos.az;
+          darkPeakDate = dt;
+        }
+        if (inDark && tPos.alt >= minClearance && h < endH) {
+          primeDarkHours += stepH;
+        }
+      }
+
+      const useAlt = darkPeakDate ? darkPeakAlt : peakAlt;
+      const useAz = darkPeakDate ? darkPeakAz : peakAz;
+      const useDate = darkPeakDate || peakDate;
+      const midnightDt = new Date(base.getTime() + 24 * 3600000);
+      const midMoon = getMoonRaDec(midnightDt);
+      const moonSep = getAngularSep(target.ra, target.dec, midMoon.ra, midMoon.dec);
+
+      if (summaryEl) {
+        const primeCls = primeDarkHours >= 3 ? 'border-emerald-500/35 bg-emerald-950/30 text-emerald-300' : primeDarkHours > 0 ? 'border-amber-500/35 bg-amber-950/30 text-amber-300' : 'border-rose-500/35 bg-rose-950/25 text-rose-300';
+        const sepCls = moonSep >= 60 || moonInfo.illum <= 20 ? 'border-slate-700 bg-slate-800/70 text-slate-200' : 'border-amber-500/35 bg-amber-950/30 text-amber-300';
+        summaryEl.innerHTML = `
+          <span class="rounded-lg border border-sky-500/35 bg-sky-950/30 px-2 py-1 font-mono text-sky-200">
+            Peak ${Math.round(Math.max(0, useAlt))}° ${getCompassDir(useAz)} @ ${format12h(useDate)}
+          </span>
+          <span class="rounded-lg border px-2 py-1 font-mono ${primeCls}">
+            ${primeDarkHours.toFixed(1)}h ≥ ${minClearance}° dark
+          </span>
+          <span class="rounded-lg border px-2 py-1 font-mono ${sepCls}">
+            Moon ${moonSep}° away (${moonInfo.illum}%)
+          </span>
+        `;
+      }
+
+      // SVG Geometry
+      const W = 360;
+      const H = 152;
+      const padL = 28;
+      const padR = 10;
+      const padT = 12;
+      const padB = 22;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xForH = (h) => padL + ((h - startH) / (endH - startH)) * plotW;
+      const yForAlt = (alt) => padT + (1 - Math.max(0, Math.min(90, alt)) / 90) * plotH;
+
+      const darkX1 = Math.max(padL, xForH(duskH));
+      const darkX2 = Math.min(W - padR, xForH(dawnH));
+      const darkW = Math.max(0, darkX2 - darkX1);
+      const threshY = yForAlt(minClearance);
+
+      const targetPoints = samples.map(s => `${xForH(s.h).toFixed(1)},${yForAlt(s.alt).toFixed(1)}`);
+      const targetPath = 'M' + targetPoints.join(' L');
+      const areaPath = `${targetPath} L${xForH(endH).toFixed(1)},${(padT + plotH).toFixed(1)} L${xForH(startH).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+      // Build Moon path segments only where Moon is above horizon (alt >= -2)
+      let moonPath = '';
+      let penDown = false;
+      samples.forEach(s => {
+        if (s.moonAlt >= -2) {
+          moonPath += (penDown ? ' L' : ' M') + `${xForH(s.h).toFixed(1)},${yForAlt(s.moonAlt).toFixed(1)}`;
+          penDown = true;
+        } else {
+          penDown = false;
+        }
+      });
+
+      const peakSample = samples.reduce((best, s) => (s.inDark ? (s.alt > best.alt ? s : best) : best), { alt: -999, h: 24 });
+      const markerSample = peakSample.alt > -900 ? peakSample : samples.reduce((best, s) => (s.alt > best.alt ? s : best), samples[0]);
+      const px = xForH(markerSample.h);
+      const py = yForAlt(markerSample.alt);
+
+      const xTicks = [
+        { h: 18, l: '6p' },
+        { h: 21, l: '9p' },
+        { h: 24, l: '12a' },
+        { h: 27, l: '3a' },
+        { h: 30, l: '6a' }
+      ];
+
+      svgEl.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="block h-auto w-full">
+          <defs>
+            <linearGradient id="altAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          <!-- Astronomical Darkness Band -->
+          ${darkW > 0 ? `<rect x="${darkX1.toFixed(1)}" y="${padT}" width="${darkW.toFixed(1)}" height="${plotH}" fill="#1e1b4b" fill-opacity="0.55"/>` : ''}
+
+          <!-- Horizontal Altitude Gridlines -->
+          ${[0, 30, 60, 90].map(deg => {
+            const y = yForAlt(deg);
+            return `
+              <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1e293b" stroke-width="1"/>
+              <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="9" font-family="JetBrains Mono, monospace">${deg}°</text>
+            `;
+          }).join('')}
+
+          <!-- Horizon Clearance Line -->
+          <line x1="${padL}" y1="${threshY.toFixed(1)}" x2="${W - padR}" y2="${threshY.toFixed(1)}" stroke="#38bdf8" stroke-opacity="0.35" stroke-dasharray="3,3" stroke-width="1"/>
+
+          <!-- Target Area & Curve -->
+          <path d="${areaPath}" fill="url(#altAreaGrad)"/>
+          ${moonPath ? `<path d="${moonPath}" fill="none" stroke="#fcd34d" stroke-opacity="0.75" stroke-dasharray="4,3" stroke-width="1.5"/>` : ''}
+          <path d="${targetPath}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Peak Marker -->
+          ${markerSample.alt > 0 ? `
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="#38bdf8" stroke="#070a10" stroke-width="1.5"/>
+          ` : ''}
+
+          <!-- X-Axis Time Labels -->
+          ${xTicks.map(t => {
+            const x = xForH(t.h);
+            return `
+              <line x1="${x.toFixed(1)}" y1="${padT + plotH}" x2="${x.toFixed(1)}" y2="${padT + plotH + 4}" stroke="#334155" stroke-width="1"/>
+              <text x="${x.toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="JetBrains Mono, monospace">${t.l}</text>
+            `;
+          }).join('')}
+        </svg>
+      `;
+    }
+
+    function renderStarHopSVG(diagram) {
+      if (!diagram) return '';
+      const stars = diagram.stars || [];
+      const lines = diagram.lines || [];
+      const target = diagram.target;
+
+      const linesSvg = lines.map(([a, b]) => {
+        const s1 = stars[a];
+        const s2 = stars[b];
+        if (!s1 || !s2) return '';
+        return `<line x1="${s1.x}" y1="${s1.y}" x2="${s2.x}" y2="${s2.y}" stroke="#334155" stroke-width="1.2"/>`;
+      }).join('');
+
+      let hopSvg = '';
+      if (diagram.hop && stars[diagram.hop[0]]) {
+        const s = stars[diagram.hop[0]];
+        const tx = diagram.hop[1];
+        const ty = diagram.hop[2];
+        hopSvg = `
+          <line x1="${s.x}" y1="${s.y}" x2="${tx}" y2="${ty}" stroke="#fbbf24" stroke-dasharray="4,3" stroke-width="1.5" marker-end="url(#hopArrow)"/>
+        `;
+      }
+
+      const targetBoxSvg = target ? `
+        <rect x="${target.x - target.w / 2}" y="${target.y - target.h / 2}" width="${target.w}" height="${target.h}" rx="4"
+              fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-dasharray="3,2" stroke-width="1.3"/>
+        <circle cx="${target.x}" cy="${target.y}" r="2.2" fill="#38bdf8"/>
+      ` : '';
+
+      const starsSvg = stars.map(s => `
+        <circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="#f8fafc"/>
+        <text x="${s.x}" y="${s.y - s.r - 5}" text-anchor="middle" fill="#cbd5e1" font-size="9" font-family="Inter, sans-serif">${escapeHtml(s.l)}</text>
+      `).join('');
+
+      return `
+        <svg viewBox="0 0 300 160" class="block h-auto w-full">
+          <defs>
+            <marker id="hopArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+            </marker>
+          </defs>
+          <!-- Subtle field stars -->
+          <circle cx="24" cy="22" r="0.8" fill="#475569"/>
+          <circle cx="268" cy="28" r="1" fill="#475569"/>
+          <circle cx="46" cy="138" r="0.9" fill="#475569"/>
+          <circle cx="255" cy="134" r="0.8" fill="#475569"/>
+          <circle cx="148" cy="18" r="0.8" fill="#475569"/>
+          ${linesSvg}
+          ${targetBoxSvg}
+          ${hopSvg}
+          ${starsSvg}
+          <text x="292" y="152" text-anchor="end" fill="#64748b" font-size="8" font-family="JetBrains Mono, monospace">9.9° × 6.6° FOV</text>
+        </svg>
+      `;
+    }
+
+    let modalRequestToken = 0;
+
+    function openTargetModal(targetId, dayIdx = selectedDayIdx) {
+      const target = TARGETS.find(t => t.id === targetId);
+      if (!target) return;
+
+      const modal = document.getElementById('targetModal');
+      if (!modal) return;
+
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + dayIdx);
+
+      const badge = document.getElementById('modalBadge');
+      if (target.category === 'gem') {
+        badge.textContent = 'WIDE-FIELD GEM';
+        badge.className = 'rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300';
+      } else {
+        badge.textContent = 'FRAME-FILLER';
+        badge.className = 'rounded-md bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300';
+      }
+
+      document.getElementById('modalCatalog').textContent = target.catalog;
+      document.getElementById('modalType').textContent = target.type;
+      document.getElementById('modalTitle').textContent = target.name;
+      document.getElementById('modalFraming').textContent = target.framing;
+      document.getElementById('modalDistance').textContent = target.distance;
+      document.getElementById('modalConstellation').textContent = target.constellation;
+      document.getElementById('modalSize').textContent = target.size;
+      document.getElementById('modalDesc').textContent = target.desc;
+      document.getElementById('modalFact').textContent = target.fact;
+      document.getElementById('modalHopText').textContent = target.hop;
+      document.getElementById('modalHopSvg').innerHTML = renderStarHopSVG(target.diagram);
+
+      renderNightAltitudeCurve(target, d);
+
+      // Load real DSS2 Color sky cutout matching 9.9° × 6.6° (3:2 aspect)
+      const img = document.getElementById('fovImg');
+      const spinner = document.getElementById('fovSpinner');
+      const fallback = document.getElementById('fovFallback');
+      const gemRing = document.getElementById('fovGemRing');
+      gemRing.classList.toggle('hidden', target.category !== 'gem');
+
+      const token = ++modalRequestToken;
+      img.classList.add('opacity-0');
+      spinner.classList.remove('hidden');
+      fallback.classList.add('hidden');
+      fallback.classList.remove('flex');
+
+      const raDeg = (target.ra * 15).toFixed(4);
+      const decDeg = target.dec.toFixed(4);
+      const dssUrl = `https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=900&height=600&fov=9.9&projection=TAN&coordsys=icrs&ra=${raDeg}&dec=${decDeg}&format=jpg`;
+
+      img.onload = () => {
+        if (token !== modalRequestToken) return;
+        spinner.classList.add('hidden');
+        img.classList.remove('opacity-0');
+      };
+      img.onerror = () => {
+        if (token !== modalRequestToken) return;
+        spinner.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        fallback.classList.add('flex');
+      };
+      img.src = dssUrl;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeTargetModal() {
+      const modal = document.getElementById('targetModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function renderChecklist(containerId, steps, storageKey) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+      } catch (e) {
+        saved = {};
+      }
+
+      const accentMap = {
+        sky: 'border-l-sky-500/70',
+        violet: 'border-l-violet-500/70',
+        emerald: 'border-l-emerald-500/70'
+      };
+
+      container.innerHTML = steps.map(step => {
+        const leftAccent = step.accent ? `border-l-4 ${accentMap[step.accent] || ''}` : '';
+        const itemsHtml = step.items.map((item, idx) => {
+          const itemKey = `${step.id}_${idx}`;
+          const checked = !!saved[itemKey];
+          const isObj = typeof item === 'object' && item !== null;
+          const mainText = isObj ? item.text : item;
+          const settings = isObj && Array.isArray(item.settings) ? item.settings : [];
+
+          const settingsHtml = settings.length
+            ? `<ul class="mt-2 space-y-1 border-l border-slate-700/80 pl-3 text-xs text-slate-400">
+                ${settings.map(s => {
+                  const isSave = s.startsWith('Save Point') || s.startsWith('Export');
+                  return `<li class="${isSave ? 'font-mono text-emerald-300/95' : ''}">• ${escapeHtml(s)}</li>`;
+                }).join('')}
+               </ul>`
+            : '';
+
+          return `
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-800/80 bg-[#0c1018] p-3 transition hover:border-slate-700">
+              <input type="checkbox" data-check-key="${itemKey}" ${checked ? 'checked' : ''}
+                     class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500/40" />
+              <div class="min-w-0 flex-1">
+                <div class="text-sm leading-snug ${checked ? 'text-slate-500 line-through' : 'text-slate-100'}">${escapeHtml(mainText)}</div>
+                ${settingsHtml}
+              </div>
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border border-slate-800/80 bg-[#10141d] p-4 shadow-lg ${leftAccent}">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-white sm:text-base">${escapeHtml(step.title)}</h2>
+              ${step.camera ? `<span class="rounded-full border border-slate-700/80 bg-slate-800/70 px-2.5 py-0.5 font-mono text-[11px] text-slate-300">${escapeHtml(step.camera)}</span>` : ''}
+            </div>
+            <div class="space-y-2">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.onchange = (e) => {
+        const cb = e.target;
+        if (!cb || cb.type !== 'checkbox' || !cb.dataset.checkKey) return;
+        saved[cb.dataset.checkKey] = cb.checked;
+        try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (err) {}
+        const labelDiv = cb.nextElementSibling && cb.nextElementSibling.firstElementChild;
+        if (labelDiv) {
+          labelDiv.classList.toggle('text-slate-500', cb.checked);
+          labelDiv.classList.toggle('line-through', cb.checked);
+          labelDiv.classList.toggle('text-slate-100', !cb.checked);
+        }
+      };
+    }
+
+    // =========================================================
+    // 7. TAB SWITCHING & EVENT LISTENERS
+    // =========================================================
+    function switchTab(tab) {
+      document.getElementById('viewTimeline').classList.toggle('hidden', tab !== 'timeline');
+      document.getElementById('viewShooting').classList.toggle('hidden', tab !== 'shooting');
+      document.getElementById('viewProcessing').classList.toggle('hidden', tab !== 'processing');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn rounded-lg bg-sky-500/20 px-3 py-1.5 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/40 transition sm:text-sm'
+          : 'tab-btn rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:text-sm';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Single delegated click listener for all 730 timeline columns & target chips
+      document.getElementById('timelineDays').addEventListener('click', (e) => {
+        const chip = e.target.closest('.target-chip');
+        if (chip) {
+          e.stopPropagation();
+          const parentCol = chip.closest('.day-col');
+          const chipDayIdx = parentCol ? Number(parentCol.dataset.dayIdx) : selectedDayIdx;
+          openTargetModal(chip.dataset.targetId, chipDayIdx);
+          return;
+        }
+        const col = e.target.closest('.day-col');
+        if (col) {
+          selectDay(Number(col.dataset.dayIdx));
+        }
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Night Vision (with active visual ring + localStorage persistence)
+      const btnNightVision = document.getElementById('btnNightVision');
+      function applyNightVision(enabled) {
+        document.body.classList.toggle('night-vision', enabled);
+        btnNightVision.classList.toggle('ring-2', enabled);
+        btnNightVision.classList.toggle('ring-rose-500', enabled);
+      }
+      try {
+        if (localStorage.getItem('rok135_night_vision') === '1') applyNightVision(true);
+      } catch (e) {}
+      btnNightVision.addEventListener('click', () => {
+        const next = !document.body.classList.contains('night-vision');
+        applyNightVision(next);
+        try { localStorage.setItem('rok135_night_vision', next ? '1' : '0'); } catch (e) {}
+      });
+
+      // Refresh
+      document.getElementById('btnRefresh').addEventListener('click', () => fetchWeather());
+
+      // Jump to Next New Moon (cycles forward through upcoming New Moons without rebuilding DOM)
+      document.getElementById('btnNextNewMoon').addEventListener('click', () => {
+        switchTab('timeline');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const startSearch = selectedDayIdx + 5 < TOTAL_DAYS - 30 ? selectedDayIdx + 5 : 1;
+        let bestIdx = startSearch;
+        let minIllum = 101;
+        for (let i = startSearch; i < Math.min(TOTAL_DAYS, startSearch + 35); i++) {
+          const d = new Date(today);
+          d.setDate(today.getDate() + i);
+          const m = getMoonPhaseInfo(d);
+          if (m.illum < minIllum) {
+            minIllum = m.illum;
+            bestIdx = i;
+          }
+          if (m.illum <= 1 && i > startSearch + 2) {
+            bestIdx = i;
+            break;
+          }
+        }
+        selectDay(bestIdx);
+        const scroller = document.getElementById('timelineScroll');
+        scroller.scrollTo({ left: Math.max(0, (bestIdx - 1) * DAY_WIDTH), behavior: 'smooth' });
+      });
+
+      // Target Filter Pills
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            const active = b.dataset.filter === activeFilter;
+            b.className = active
+              ? 'filter-btn rounded-xl bg-sky-500/20 px-4 py-2 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/40 transition sm:text-sm'
+              : 'filter-btn rounded-xl px-4 py-2 text-xs font-medium text-slate-400 transition hover:text-slate-200 sm:text-sm';
+          });
+          buildTimeline();
+        });
+      });
+
+      // Modal close (button, backdrop, and Escape key)
+      document.getElementById('modalClose').addEventListener('click', closeTargetModal);
+      document.getElementById('targetModal').addEventListener('click', (e) => {
+        if (e.target.id === 'targetModal') closeTargetModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeTargetModal();
+          closeInstallModal();
+        }
+      });
+
+      // Checklists
+      renderChecklist('shootingChecklist', SHOOTING_GUIDE_STEPS, 'rok135_shooting_checks');
+      renderChecklist('processingChecklist', PROCESSING_GUIDE_STEPS, 'rok135_processing_checks');
+
+      document.getElementById('btnResetShooting').addEventListener('click', () => {
+        try { localStorage.removeItem('rok135_shooting_checks'); } catch (e) {}
+        renderChecklist('shootingChecklist', SHOOTING_GUIDE_STEPS, 'rok135_shooting_checks');
+      });
+      document.getElementById('btnResetProcessing').addEventListener('click', () => {
+        try { localStorage.removeItem('rok135_processing_checks'); } catch (e) {}
+        renderChecklist('processingChecklist', PROCESSING_GUIDE_STEPS, 'rok135_processing_checks');
+      });
+
+      // Initialize PWA metadata, load any cached weather immediately, then refresh live
+      initPWA();
+      loadCachedWeather();
+      updateConnectionStatus();
+      buildTimeline();
+      fetchWeather();
+    });
+  </script>
+</body>
+</html>

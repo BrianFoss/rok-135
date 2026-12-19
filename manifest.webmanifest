@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Rok 135 — Astrophotography Planner",
+  "short_name": "Rok 135",
+  "description": "Wide-field astrophotography planner for Granby, CO (Sony a6500 + Rokinon 135mm f/2 + MSM Nomad).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "categories": ["photography", "weather", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
