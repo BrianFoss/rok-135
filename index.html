@@ -446,6 +446,7 @@
     // =========================================================
     const LAT = 40.0861;
     const LON = -105.9395;
+    const SITE_TZ = 'America/Denver';
     const TOTAL_DAYS = 730;
     const DAY_WIDTH = 132;
 
@@ -1148,9 +1149,64 @@
         .replace(/"/g, '&quot;');
     }
 
+    const SITE_PARTS_FMT = new Intl.DateTimeFormat('en-US', {
+      timeZone: SITE_TZ,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hourCycle: 'h23'
+    });
+
+    function getSiteParts(utcMs) {
+      const parts = SITE_PARTS_FMT.formatToParts(new Date(utcMs));
+      const out = {};
+      for (const p of parts) {
+        if (p.type !== 'literal') out[p.type] = Number(p.value);
+      }
+      return out;
+    }
+
+    // Exact UTC offset in hours for Granby, CO (America/Denver): -7 in MST, -6 in MDT
+    function getSiteOffsetHours(utcMs) {
+      const p = getSiteParts(utcMs);
+      const asUtcMs = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      return (asUtcMs - utcMs) / 3600000;
+    }
+
+    // Calendar date anchored to Granby, CO (UTC noon date object so getUTC* getters never drift)
+    function getSiteTodayUTC() {
+      const p = getSiteParts(Date.now());
+      return new Date(Date.UTC(p.year, p.month - 1, p.day, 12, 0, 0));
+    }
+
+    function getSiteDayUTC(dayIdx) {
+      const base = getSiteTodayUTC();
+      base.setUTCDate(base.getUTCDate() + dayIdx);
+      return base;
+    }
+
+    // Convert a Granby wall-clock calendar date + decimal hours (e.g. 18.0..31.0) into an exact UTC Date
+    function siteWallTimeToDate(siteDayUtc, decHours) {
+      const y = siteDayUtc.getUTCFullYear();
+      const m = siteDayUtc.getUTCMonth();
+      const day = siteDayUtc.getUTCDate();
+      const approxUtcMs = Date.UTC(y, m, day, 0, 0, 0) + (decHours + 7) * 3600000;
+      const offsetHrs = getSiteOffsetHours(approxUtcMs);
+      return new Date(Date.UTC(y, m, day, 0, 0, 0) + (decHours - offsetHrs) * 3600000);
+    }
+
+    function formatDecHours12h(decHours) {
+      const totalMins = Math.round((((decHours % 24) + 24) % 24) * 60) % 1440;
+      const h24 = Math.floor(totalMins / 60);
+      const m = String(totalMins % 60).padStart(2, '0');
+      const suf = h24 >= 12 ? 'p' : 'a';
+      const h = h24 % 12 || 12;
+      return `${h}:${m}${suf}`;
+    }
+
     function format12h(date) {
-      let h = date.getHours();
-      const m = date.getMinutes().toString().padStart(2, '0');
+      const p = getSiteParts(date.getTime());
+      let h = p.hour;
+      const m = String(p.minute).padStart(2, '0');
       const suf = h >= 12 ? 'p' : 'a';
       h = h % 12 || 12;
       return `${h}:${m}${suf}`;
@@ -1163,9 +1219,9 @@
     }
 
     function getDateKey(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(d.getUTCDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
     }
 
@@ -1220,11 +1276,12 @@
       </svg>`;
     }
 
-    // Solar depression math for accurate Sunset, Sunrise (-0.833°), and Astronomical Twilight (-18°) at Granby, CO
-    function getDarkWindow(date) {
-      const d = new Date(date);
-      d.setHours(12, 0, 0, 0);
-      const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+    // Solar depression math for accurate Sunset, Sunrise (-0.833°), and Astronomical Twilight (-18°) at Granby, CO (Mountain Time)
+    function getDarkWindow(siteDayUtc) {
+      const y = siteDayUtc.getUTCFullYear();
+      const m = siteDayUtc.getUTCMonth();
+      const day = siteDayUtc.getUTCDate();
+      const doy = Math.floor((Date.UTC(y, m, day) - Date.UTC(y, 0, 0)) / 86400000);
       const rad = Math.PI / 180;
 
       // Solar declination & equation of time (minutes)
@@ -1232,8 +1289,8 @@
       const b = rad * (360 / 365) * (doy - 81);
       const eotMin = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
 
-      // Local timezone offset in hours (automatically handles MST -7 / MDT -6)
-      const tzOffsetHours = -d.getTimezoneOffset() / 60;
+      // Granby, CO (America/Denver) UTC offset for this date (automatically handles MST -7 / MDT -6 regardless of viewer timezone)
+      const tzOffsetHours = getSiteOffsetHours(Date.UTC(y, m, day, 19, 0, 0));
       const solarNoon = 12 + tzOffsetHours - (LON / 15) - (eotMin / 60);
 
       function hourAngleForAlt(altDeg) {
@@ -1243,29 +1300,20 @@
         return (Math.acos(clamped) / rad) / 15; // hours
       }
 
-      function hoursToDate(base, decHours) {
-        const out = new Date(base);
-        const norm = ((decHours % 24) + 24) % 24;
-        const hrs = Math.floor(norm);
-        const mins = Math.round((norm - hrs) * 60);
-        out.setHours(hrs, mins, 0, 0);
-        return out;
-      }
-
       const haSun = hourAngleForAlt(-0.833);
       const haAstro = hourAngleForAlt(-18);
 
-      const sunset = hoursToDate(d, solarNoon + haSun);
-      const sunrise = hoursToDate(d, solarNoon - haSun);
-      const astroDusk = hoursToDate(d, solarNoon + haAstro);
-      const astroDawn = hoursToDate(d, solarNoon - haAstro);
+      const sunsetHours = ((solarNoon + haSun) % 24 + 24) % 24;
+      const sunriseHours = ((solarNoon - haSun) % 24 + 24) % 24;
+      const astroDuskHours = ((solarNoon + haAstro) % 24 + 24) % 24;
+      const astroDawnHours = ((solarNoon - haAstro) % 24 + 24) % 24;
 
       return {
-        label: `${format12h(astroDusk)}–${format12h(astroDawn)}`,
-        sunset,
-        sunrise,
-        astroDuskHours: ((solarNoon + haAstro) % 24 + 24) % 24,
-        astroDawnHours: ((solarNoon - haAstro) % 24 + 24) % 24
+        label: `${formatDecHours12h(astroDuskHours)}–${formatDecHours12h(astroDawnHours)}`,
+        sunsetLabel: formatDecHours12h(sunsetHours),
+        sunriseLabel: formatDecHours12h(sunriseHours),
+        astroDuskHours,
+        astroDawnHours
       };
     }
 
@@ -1330,8 +1378,9 @@
     }
 
     // LST-based peak altitude & midnight transit calculation for Granby, CO
-    function getTargetSeasonStats(target, date) {
-      const doy = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+    function getTargetSeasonStats(target, siteDayUtc) {
+      const y = siteDayUtc.getUTCFullYear();
+      const doy = Math.floor((Date.UTC(y, siteDayUtc.getUTCMonth(), siteDayUtc.getUTCDate()) - Date.UTC(y, 0, 0)) / 86400000);
       const lstMidnight = ((doy / 365.25) * 24 + 6.7) % 24;
       const ha = Math.abs(((target.ra - lstMidnight + 36) % 24) - 12);
       const maxCulminationAlt = 90 - Math.abs(LAT - target.dec);
@@ -1342,14 +1391,14 @@
       };
     }
 
-    function getTargetsForNight(date) {
-      const moon = getMoonPhaseInfo(date);
+    function getTargetsForNight(siteDayUtc) {
+      const moon = getMoonPhaseInfo(siteWallTimeToDate(siteDayUtc, 24));
       const isDarkMoon = moon.illum <= 35;
 
       return TARGETS
         .filter(t => activeFilter === 'all' || t.category === activeFilter)
         .map(t => {
-          const stats = getTargetSeasonStats(t, date);
+          const stats = getTargetSeasonStats(t, siteDayUtc);
           const isEmission = t.type.toLowerCase().includes('emission') || t.type.toLowerCase().includes('supernova');
           const moonIdeal = isEmission || isDarkMoon;
           return { ...t, alt: stats.alt, transitOffset: stats.transitOffsetHours, moonIdeal };
@@ -1395,8 +1444,8 @@
       }
       return `
         <div class="flex items-center justify-between px-1.5 pt-1 text-[10px] font-mono text-amber-300/90">
-          <span>↓${format12h(darkWin.sunset)}</span>
-          <span>↑${format12h(darkWin.sunrise)}</span>
+          <span>↓${darkWin.sunsetLabel}</span>
+          <span>↑${darkWin.sunriseLabel}</span>
         </div>
         <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="block">
           <line x1="0" y1="${mid}" x2="${w}" y2="${mid}" stroke="#334155" stroke-dasharray="2,2" stroke-width="1"/>
@@ -1680,23 +1729,22 @@
       const container = document.getElementById('timelineDays');
       if (!container) return;
 
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+      const today = getSiteTodayUTC();
       const frag = document.createDocumentFragment();
       const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
       for (let i = 0; i < TOTAL_DAYS; i++) {
-        const d = new Date(today);
-        d.setDate(today.getDate() + i);
+        const d = new Date(today.getTime());
+        d.setUTCDate(today.getUTCDate() + i);
         const key = getDateKey(d);
         const wx = weatherByDate[key];
-        const moon = getMoonPhaseInfo(d);
+        const moon = getMoonPhaseInfo(siteWallTimeToDate(d, 24));
         const darkWin = getDarkWindow(d);
         const targets = getTargetsForNight(d);
         const isSelected = i === selectedDayIdx;
         const isToday = i === 0;
-        const isNewMonth = d.getDate() === 1 && i > 0;
+        const isNewMonth = d.getUTCDate() === 1 && i > 0;
 
         const col = document.createElement('div');
         col.className = `day-col flex shrink-0 cursor-pointer flex-col border-r border-slate-800/70 transition-colors ${
@@ -1713,11 +1761,11 @@
             <div class="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider ${
               isToday ? 'text-sky-400' : 'text-slate-400'
             }">
-              <span>${isToday ? 'Tonight' : dayNames[d.getDay()]}</span>
+              <span>${isToday ? 'Tonight' : dayNames[d.getUTCDay()]}</span>
               ${moon.illum <= 3 ? '<span class="h-1.5 w-1.5 rounded-full bg-emerald-400" title="New Moon"></span>' : ''}
             </div>
             <div class="text-xs font-semibold text-white">
-              ${monthNames[d.getMonth()]} ${d.getDate()}${isNewMonth ? ` '${String(d.getFullYear()).slice(-2)}` : ''}
+              ${monthNames[d.getUTCMonth()]} ${d.getUTCDate()}${isNewMonth ? ` '${String(d.getUTCFullYear()).slice(-2)}` : ''}
             </div>
           </div>
         `;
@@ -1829,17 +1877,15 @@
       const hoursEl = document.getElementById('detailHours');
       if (!titleEl || !subEl || !hoursEl) return;
 
-      const d = new Date();
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() + dayIdx);
+      const d = getSiteDayUTC(dayIdx);
 
-      const dateLabel = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-      const moon = getMoonPhaseInfo(d);
+      const dateLabel = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+      const moon = getMoonPhaseInfo(siteWallTimeToDate(d, 24));
       const darkWin = getDarkWindow(d);
       const wx = weatherByDate[getDateKey(d)];
 
       titleEl.textContent = `Overnight Detail · ${dateLabel}`;
-      subEl.textContent = `Darkness ${darkWin.label} · Moon ${moon.illum}% (${moon.label})`;
+      subEl.textContent = `Darkness ${darkWin.label} MT · Moon ${moon.illum}% (${moon.label})`;
 
       if (!wx || !wx.hours || !wx.hours.length) {
         hoursEl.innerHTML = `
@@ -1888,27 +1934,25 @@
     // =========================================================
     // 6. TARGET DETAIL DRAWER, ALTITUDE CURVE, STAR-HOP & CHECKLISTS
     // =========================================================
-    function renderNightAltitudeCurve(target, dayDate) {
+    function renderNightAltitudeCurve(target, siteDayUtc) {
       const dateEl = document.getElementById('modalAltDate');
       const summaryEl = document.getElementById('modalAltSummary');
       const svgEl = document.getElementById('modalAltSvg');
       const threshEl = document.getElementById('modalAltThresholdLabel');
       if (!svgEl) return;
 
-      const base = new Date(dayDate);
-      base.setHours(0, 0, 0, 0);
-      const darkWin = getDarkWindow(base);
-      const moonInfo = getMoonPhaseInfo(base);
+      const darkWin = getDarkWindow(siteDayUtc);
+      const moonInfo = getMoonPhaseInfo(siteWallTimeToDate(siteDayUtc, 24));
       const minClearance = target.dec < -5 ? 22 : 40;
 
       if (dateEl) {
-        dateEl.textContent = base.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        dateEl.textContent = `${siteDayUtc.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })} (MT)`;
       }
       if (threshEl) {
         threshEl.textContent = `${minClearance}° Horizon Line`;
       }
 
-      // Sample 6:00p (18.0) -> 7:00a (31.0) in 30-min steps (27 points)
+      // Sample 6:00p (18.0) -> 7:00a (31.0) Granby Mountain Time in 30-min steps (27 points)
       const startH = 18;
       const endH = 31;
       const stepH = 0.5;
@@ -1918,14 +1962,14 @@
       const samples = [];
       let peakAlt = -90;
       let peakAz = 180;
-      let peakDate = new Date(base);
+      let peakDate = siteWallTimeToDate(siteDayUtc, 24);
       let darkPeakAlt = -90;
       let darkPeakAz = 180;
       let darkPeakDate = null;
       let primeDarkHours = 0;
 
       for (let h = startH; h <= endH + 0.001; h += stepH) {
-        const dt = new Date(base.getTime() + h * 3600000);
+        const dt = siteWallTimeToDate(siteDayUtc, h);
         const tPos = getAltAz(target.ra, target.dec, dt);
         const mRaDec = getMoonRaDec(dt);
         const mPos = getAltAz(mRaDec.ra, mRaDec.dec, dt);
@@ -1951,7 +1995,7 @@
       const useAlt = darkPeakDate ? darkPeakAlt : peakAlt;
       const useAz = darkPeakDate ? darkPeakAz : peakAz;
       const useDate = darkPeakDate || peakDate;
-      const midnightDt = new Date(base.getTime() + 24 * 3600000);
+      const midnightDt = siteWallTimeToDate(siteDayUtc, 24);
       const midMoon = getMoonRaDec(midnightDt);
       const moonSep = getAngularSep(target.ra, target.dec, midMoon.ra, midMoon.dec);
 
@@ -2128,9 +2172,7 @@
       const modal = document.getElementById('targetModal');
       if (!modal) return;
 
-      const d = new Date();
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() + dayIdx);
+      const d = getSiteDayUTC(dayIdx);
 
       const badge = document.getElementById('modalBadge');
       if (target.category === 'gem') {
@@ -2330,15 +2372,14 @@
       // Jump to Next New Moon (cycles forward through upcoming New Moons without rebuilding DOM)
       document.getElementById('btnNextNewMoon').addEventListener('click', () => {
         switchTab('timeline');
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        const today = getSiteTodayUTC();
         const startSearch = selectedDayIdx + 5 < TOTAL_DAYS - 30 ? selectedDayIdx + 5 : 1;
         let bestIdx = startSearch;
         let minIllum = 101;
         for (let i = startSearch; i < Math.min(TOTAL_DAYS, startSearch + 35); i++) {
-          const d = new Date(today);
-          d.setDate(today.getDate() + i);
-          const m = getMoonPhaseInfo(d);
+          const d = new Date(today.getTime());
+          d.setUTCDate(today.getUTCDate() + i);
+          const m = getMoonPhaseInfo(siteWallTimeToDate(d, 24));
           if (m.illum < minIllum) {
             minIllum = m.illum;
             bestIdx = i;
