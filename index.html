@@ -423,7 +423,7 @@
             <span id="installCacheStatus" class="font-mono text-[10px] text-emerald-200">Active</span>
           </div>
           <p class="text-[11px] text-slate-300">
-            Your 730-day astronomical calendar, Altitude Curves, Star-Hop SVGs, Shooting Guide, Processing Guide, and latest Granby 7-day weather forecast are stored locally on your device so they work with zero cell signal near RMNP.
+            Your 730-day astronomical calendar, Altitude Curves, Star-Hop SVGs, Shooting Guide, Processing Guide, and latest Granby 16-day weather forecast are stored locally on your device so they work with zero cell signal near RMNP.
           </p>
         </div>
 
@@ -1531,8 +1531,8 @@
 
       if (icon) icon.classList.add('animate-spin');
       try {
-        // Fetch 8 days so Day 7's evening pairs cleanly with Day 8's pre-dawn hours (12a–4a)
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=cloud_cover,temperature_2m,wind_speed_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDenver&forecast_days=8`;
+        // Fetch Open-Meteo's maximum 16-day hourly forecast (15 full 8p–4a nights + 16th evening 8p–11p)
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=cloud_cover,temperature_2m,wind_speed_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDenver&forecast_days=16`;
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -1541,21 +1541,26 @@
           const times = data.hourly.time;
           const byDate = {};
           for (let i = 0; i < times.length; i++) {
+            const rawCloud = data.hourly.cloud_cover[i];
+            const rawTemp = data.hourly.temperature_2m[i];
+            const rawWind = data.hourly.wind_speed_10m[i];
+            const rawGust = data.hourly.wind_gusts_10m[i];
+            if (rawCloud == null && rawTemp == null && rawWind == null && rawGust == null) continue;
             const [dStr, tStr] = times[i].split('T');
             const hour = parseInt(tStr.split(':')[0], 10);
             if (!byDate[dStr]) byDate[dStr] = [];
             byDate[dStr].push({
               hour,
-              cloud: Math.round(data.hourly.cloud_cover[i] ?? 0),
-              temp: Math.round(data.hourly.temperature_2m[i] ?? 0),
-              wind: Math.round(data.hourly.wind_speed_10m[i] ?? 0),
-              gust: Math.round(data.hourly.wind_gusts_10m[i] ?? 0)
+              cloud: Math.round(rawCloud ?? 0),
+              temp: Math.round(rawTemp ?? 0),
+              wind: Math.round(rawWind ?? 0),
+              gust: Math.round(rawGust ?? 0)
             });
           }
 
           const dateKeys = Object.keys(byDate).sort();
           // Pair evening (20:00–23:00) of each date with pre-dawn (00:00–04:00) of the following morning
-          for (let idx = 0; idx < Math.min(7, dateKeys.length); idx++) {
+          for (let idx = 0; idx < dateKeys.length; idx++) {
             const dStr = dateKeys[idx];
             const nextStr = dateKeys[idx + 1];
             const evening = (byDate[dStr] || []).filter(h => h.hour >= 20);
@@ -1567,7 +1572,15 @@
             const windAvg = Math.round(sample.reduce((s, x) => s + x.wind, 0) / sample.length);
             const windGustMax = Math.max(...sample.map(x => x.gust));
             const tempMin = Math.min(...sample.map(x => x.temp));
-            freshWeather[dStr] = { cloudAvg, windAvg, windGustMax, tempMin, hours: sample };
+            freshWeather[dStr] = {
+              cloudAvg,
+              windAvg,
+              windGustMax,
+              tempMin,
+              hours: sample,
+              isExtended: idx >= 7,
+              isPartial: preDawn.length === 0
+            };
           }
         }
         if (Object.keys(freshWeather).length > 0) {
@@ -1787,16 +1800,18 @@
         `;
 
         // Weather cells (38px each) or Astro-Only hatched state
+        const extCls = wx && wx.isExtended ? ' bg-slate-900/35 opacity-80' : '';
+        const extTip = wx && wx.isExtended ? ' (Extended outlook · lower confidence)' : '';
         const cloudCell = wx
-          ? `<div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-xs font-semibold ${getCloudClass(wx.cloudAvg)}">${wx.cloudAvg}%</div>`
+          ? `<div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-xs font-semibold ${getCloudClass(wx.cloudAvg)}${extCls}" title="Avg cloud cover ${wx.cloudAvg}%${extTip}">${wx.cloudAvg}%</div>`
           : `<div class="astro-hatched flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-[10px] text-slate-500">—</div>`;
 
         const windCell = wx
-          ? `<div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-[11px] font-semibold ${getWindClass(wx.windGustMax)}" title="Avg ${wx.windAvg} mph · Gusts ${wx.windGustMax} mph">${wx.windAvg}/${wx.windGustMax}<span class="ml-0.5 text-[9px] font-normal text-slate-400">mph</span></div>`
+          ? `<div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-[11px] font-semibold ${getWindClass(wx.windGustMax)}${extCls}" title="Avg ${wx.windAvg} mph · Gusts ${wx.windGustMax} mph${extTip}">${wx.windAvg}/${wx.windGustMax}<span class="ml-0.5 text-[9px] font-normal text-slate-400">mph</span></div>`
           : `<div class="astro-hatched flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-[10px] text-slate-500">—</div>`;
 
         const tempCell = wx
-          ? `<div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-xs font-medium text-slate-200">${wx.tempMin}°F</div>`
+          ? `<div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-xs font-medium text-slate-200${extCls}" title="Overnight low ${wx.tempMin}°F${extTip}">${wx.tempMin}°F</div>`
           : `<div class="astro-hatched flex h-[38px] items-center justify-center border-b border-slate-800/70 font-mono text-[10px] text-slate-500">—</div>`;
 
         // Sun / Moon wave cell (96px)
@@ -1885,12 +1900,15 @@
       const wx = weatherByDate[getDateKey(d)];
 
       titleEl.textContent = `Overnight Detail · ${dateLabel}`;
-      subEl.textContent = `Darkness ${darkWin.label} MT · Moon ${moon.illum}% (${moon.label})`;
+      const outlookNote = wx && wx.isExtended
+        ? ` · Extended outlook${wx.isPartial ? ' (evening only)' : ''}`
+        : '';
+      subEl.textContent = `Darkness ${darkWin.label} MT · Moon ${moon.illum}% (${moon.label})${outlookNote}`;
 
       if (!wx || !wx.hours || !wx.hours.length) {
         hoursEl.innerHTML = `
           <div class="w-full rounded-xl border border-dashed border-slate-800 bg-[#0b0e15] px-4 py-3 text-xs text-slate-400">
-            <span class="font-semibold text-slate-300">Astro-Only Planning Mode:</span> Hourly weather data is available for the next 7 nights. Moon phase, darkness window, and seasonal target recommendations above remain 100% active.
+            <span class="font-semibold text-slate-300">Astro-Only Planning Mode:</span> Hourly weather data is available for the next 16 nights. Moon phase, darkness window, and seasonal target recommendations above remain 100% active.
           </div>
         `;
         return;
