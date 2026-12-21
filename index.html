@@ -2182,6 +2182,7 @@
     }
 
     let modalRequestToken = 0;
+    let targetModalHistoryPushed = false;
 
     function openTargetModal(targetId, dayIdx = selectedDayIdx) {
       const target = TARGETS.find(t => t.id === targetId);
@@ -2189,6 +2190,7 @@
 
       const modal = document.getElementById('targetModal');
       if (!modal) return;
+      const wasOpen = modal.classList.contains('flex');
 
       const d = getSiteDayUTC(dayIdx);
 
@@ -2248,14 +2250,26 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       document.body.style.overflow = 'hidden';
+
+      if (!wasOpen) {
+        history.pushState({ modal: 'targetModal' }, '');
+        targetModalHistoryPushed = true;
+      }
     }
 
-    function closeTargetModal() {
+    function closeTargetModal(fromPopState = false) {
       const modal = document.getElementById('targetModal');
-      if (!modal) return;
+      if (!modal || !modal.classList.contains('flex')) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       document.body.style.overflow = '';
+
+      if (fromPopState) {
+        targetModalHistoryPushed = false;
+      } else if (targetModalHistoryPushed) {
+        targetModalHistoryPushed = false;
+        history.back();
+      }
     }
 
     function renderChecklist(containerId, steps, storageKey) {
@@ -2426,8 +2440,8 @@
         });
       });
 
-      // Modal close (button, backdrop, and Escape key)
-      document.getElementById('modalClose').addEventListener('click', closeTargetModal);
+      // Modal close (button, backdrop, Escape key, and browser/device back button)
+      document.getElementById('modalClose').addEventListener('click', () => closeTargetModal());
       document.getElementById('targetModal').addEventListener('click', (e) => {
         if (e.target.id === 'targetModal') closeTargetModal();
       });
@@ -2435,6 +2449,12 @@
         if (e.key === 'Escape') {
           closeTargetModal();
           closeInstallModal();
+        }
+      });
+      window.addEventListener('popstate', () => {
+        const targetModal = document.getElementById('targetModal');
+        if (targetModal && targetModal.classList.contains('flex')) {
+          closeTargetModal(true);
         }
       });
 
