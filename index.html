@@ -68,6 +68,37 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    /* Expandable timeline left icon rail */
+    #timelineRail {
+      width: 3rem;
+      transition: width 200ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms ease;
+    }
+    #timelineRail.rail-expanded {
+      width: 9.25rem;
+    }
+    @media (min-width: 640px) {
+      #timelineRail {
+        width: 3.5rem;
+      }
+      #timelineRail.rail-expanded {
+        width: 10rem;
+      }
+    }
+    #timelineRail .rail-label {
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+    #timelineRail.rail-expanded .rail-label {
+      opacity: 1;
+      transition: opacity 180ms ease 50ms;
+    }
+    #timelineRail .rail-chevron {
+      transition: transform 200ms ease, right 200ms ease, color 150ms ease;
+    }
+    #timelineRail.rail-expanded .rail-chevron {
+      right: 0.625rem;
+      transform: translateY(-50%) rotate(180deg);
+    }
   </style>
 </head>
 <body class="min-h-screen bg-[#090b10] text-slate-100 selection:bg-sky-500/30">
@@ -123,39 +154,66 @@
       <!-- Timeline Matrix Card -->
       <div id="timelineCard" class="overflow-hidden rounded-2xl border border-slate-800/80 bg-[#10141d] shadow-xl">
         <div class="flex">
-          <!-- Sticky Left Icon Rail -->
-          <div class="z-10 flex w-12 shrink-0 flex-col border-r border-slate-800/90 bg-[#0d1118] text-slate-400 sm:w-14">
+          <!-- Sticky Left Icon Rail (click/tap to expand/collapse row labels) -->
+          <div id="timelineRail" role="button" tabindex="0" aria-expanded="false" aria-label="Expand timeline row labels" title="Click to show/hide row labels" class="group z-10 flex shrink-0 cursor-pointer select-none flex-col overflow-hidden border-r border-slate-800/90 bg-[#0d1118] text-slate-400 hover:bg-[#111622] focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-sky-500/60">
             <!-- Date / Day -->
-            <div class="flex h-[54px] items-center justify-center border-b border-slate-800/70" title="Date">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <div class="relative flex h-[54px] items-center border-b border-slate-800/70" title="Date">
+              <span class="flex w-12 shrink-0 items-center justify-center sm:w-14">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <span class="rail-label whitespace-nowrap pr-6 text-[11px] font-medium tracking-tight text-slate-300 sm:text-xs">Date</span>
+              <svg class="rail-chevron pointer-events-none absolute right-1 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-500 group-hover:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
             </div>
             <!-- Moon Phase -->
-            <div class="flex h-[78px] items-center justify-center border-b border-slate-800/70" title="Moon Phase">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <div class="flex h-[78px] items-center border-b border-slate-800/70" title="Moon Phase">
+              <span class="flex w-12 shrink-0 items-center justify-center sm:w-14">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </span>
+              <span class="rail-label whitespace-nowrap pr-2.5 text-[11px] font-medium tracking-tight text-slate-300 sm:text-xs">Moon Phase</span>
             </div>
             <!-- Astro Darkness Window -->
-            <div class="flex h-[34px] items-center justify-center border-b border-slate-800/70" title="Astronomical Darkness">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div class="flex h-[34px] items-center border-b border-slate-800/70" title="Astronomical Darkness">
+              <span class="flex w-12 shrink-0 items-center justify-center sm:w-14">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <span class="rail-label whitespace-nowrap pr-2.5 text-[11px] font-medium tracking-tight text-slate-300 sm:text-xs">Astro Dark</span>
             </div>
             <!-- Cloud Cover -->
-            <div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 text-sky-400" title="Cloud Cover">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <div class="flex h-[38px] items-center border-b border-slate-800/70 text-sky-400" title="Cloud Cover">
+              <span class="flex w-12 shrink-0 items-center justify-center sm:w-14">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              </span>
+              <span class="rail-label whitespace-nowrap pr-2.5 text-[11px] font-medium tracking-tight text-sky-300/90 sm:text-xs">Cloud Cover</span>
             </div>
             <!-- Wind / Gusts -->
-            <div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 text-amber-400" title="Wind / Gusts (mph)">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+            <div class="flex h-[38px] items-center border-b border-slate-800/70 text-amber-400" title="Wind / Gusts (mph)">
+              <span class="flex w-12 shrink-0 items-center justify-center sm:w-14">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+              </span>
+              <span class="rail-label whitespace-nowrap pr-2.5 text-[11px] font-medium tracking-tight text-amber-300/90 sm:text-xs">Wind / Gusts</span>
             </div>
             <!-- Temperature -->
-            <div class="flex h-[38px] items-center justify-center border-b border-slate-800/70 text-rose-400" title="Temperature (°F)">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+            <div class="flex h-[38px] items-center border-b border-slate-800/70 text-rose-400" title="Temperature (°F)">
+              <span class="flex w-12 shrink-0 items-center justify-center sm:w-14">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+              </span>
+              <span class="rail-label whitespace-nowrap pr-2.5 text-[11px] font-medium tracking-tight text-rose-300/90 sm:text-xs">Temp (°F)</span>
             </div>
             <!-- Sun / Moon Wave -->
-            <div class="flex h-[96px] items-center justify-center border-b border-slate-800/70 text-amber-300" title="Sun & Moon Altitude">
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>
+            <div class="flex h-[96px] items-center border-b border-slate-800/70 text-amber-300" title="Sun & Moon Altitude">
+              <span class="flex w-12 shrink-0 items-center justify-center sm:w-14">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>
+              </span>
+              <span class="rail-label whitespace-nowrap pr-2.5 text-[11px] font-medium tracking-tight text-amber-200/90 sm:text-xs">Sun &amp; Moon</span>
             </div>
             <!-- Recommended Targets -->
-            <div class="timeline-targets-row flex flex-1 items-start justify-center pt-5 text-sky-400" title="Recommended Targets">
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+            <div class="timeline-targets-row flex flex-1 items-start pt-5 text-sky-400" title="Recommended Targets">
+              <div class="flex items-center">
+                <span class="flex w-12 shrink-0 items-center justify-center sm:w-14">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+                </span>
+                <span class="rail-label whitespace-nowrap pr-2.5 text-[11px] font-medium tracking-tight text-sky-300/90 sm:text-xs">Targets</span>
+              </div>
             </div>
           </div>
 
@@ -2399,6 +2457,34 @@
           e.preventDefault();
           timelineScroll.scrollLeft += delta;
         }, { passive: false });
+      }
+
+      // Expandable / collapsible timeline left icon rail (persisted in localStorage)
+      const timelineRail = document.getElementById('timelineRail');
+      if (timelineRail) {
+        function applyRailExpanded(expanded) {
+          timelineRail.classList.toggle('rail-expanded', expanded);
+          timelineRail.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+          timelineRail.setAttribute(
+            'aria-label',
+            expanded ? 'Collapse timeline row labels' : 'Expand timeline row labels'
+          );
+        }
+        try {
+          if (localStorage.getItem('rok135_rail_expanded') === '1') applyRailExpanded(true);
+        } catch (e) {}
+        function toggleRail() {
+          const next = !timelineRail.classList.contains('rail-expanded');
+          applyRailExpanded(next);
+          try { localStorage.setItem('rok135_rail_expanded', next ? '1' : '0'); } catch (e) {}
+        }
+        timelineRail.addEventListener('click', toggleRail);
+        timelineRail.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleRail();
+          }
+        });
       }
 
       // Tabs

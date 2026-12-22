@@ -1,5 +1,5 @@
 // Rok 135 — Offline Service Worker for RMNP / Zero-Signal Dark-Sky Launches
-const CACHE_NAME = 'rok135-offline-v6';
+const CACHE_NAME = 'rok135-offline-v7';
 const CORE_URLS = [
   './',
   './index.html',
