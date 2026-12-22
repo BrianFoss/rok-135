@@ -121,7 +121,7 @@
     <!-- ===================== TIMELINE VIEW ===================== -->
     <main id="viewTimeline" class="space-y-3">
       <!-- Timeline Matrix Card -->
-      <div class="overflow-hidden rounded-2xl border border-slate-800/80 bg-[#10141d] shadow-xl">
+      <div id="timelineCard" class="overflow-hidden rounded-2xl border border-slate-800/80 bg-[#10141d] shadow-xl">
         <div class="flex">
           <!-- Sticky Left Icon Rail -->
           <div class="z-10 flex w-12 shrink-0 flex-col border-r border-slate-800/90 bg-[#0d1118] text-slate-400 sm:w-14">
@@ -154,13 +154,13 @@
               <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>
             </div>
             <!-- Recommended Targets -->
-            <div class="flex flex-1 items-start justify-center pt-5 text-sky-400" title="Recommended Targets">
+            <div class="timeline-targets-row flex flex-1 items-start justify-center pt-5 text-sky-400" title="Recommended Targets">
               <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
             </div>
           </div>
 
           <!-- Horizontally Scrollable Days Container -->
-          <div id="timelineScroll" class="timeline-scroll flex flex-1 overflow-x-auto scroll-smooth">
+          <div id="timelineScroll" class="timeline-scroll flex flex-1 overflow-x-auto">
             <div id="timelineDays" class="flex min-w-max"></div>
           </div>
         </div>
@@ -1853,7 +1853,7 @@
           ${windCell}
           ${tempCell}
           ${waveCell}
-          <div class="flex flex-1 flex-col gap-1.5 p-1.5">${targetsHtml}</div>
+          <div class="timeline-targets-row flex flex-1 flex-col gap-1.5 p-1.5">${targetsHtml}</div>
         `;
 
         frag.appendChild(col);
@@ -2376,6 +2376,30 @@
           selectDay(Number(col.dataset.dayIdx));
         }
       });
+
+      // Horizontal mouse-wheel scrolling when hovering over the upper timeline rows on desktop
+      // (Date through Sun/Moon wave; hovering over Recommended Targets keeps normal vertical page scroll)
+      const timelineCard = document.getElementById('timelineCard');
+      const timelineScroll = document.getElementById('timelineScroll');
+      if (timelineCard && timelineScroll) {
+        timelineCard.addEventListener('wheel', (e) => {
+          if (e.ctrlKey || e.metaKey) return;
+          const targetEl = e.target instanceof Element ? e.target : e.target.parentElement;
+          if (targetEl && targetEl.closest('.timeline-targets-row')) return;
+          if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+          if (timelineScroll.scrollWidth <= timelineScroll.clientWidth) return;
+
+          let delta = e.deltaY;
+          if (e.deltaMode === WheelEvent.DOM_DELTA_LINE) {
+            delta *= 33;
+          } else if (e.deltaMode === WheelEvent.DOM_DELTA_PAGE) {
+            delta *= timelineScroll.clientWidth;
+          }
+
+          e.preventDefault();
+          timelineScroll.scrollLeft += delta;
+        }, { passive: false });
+      }
 
       // Tabs
       document.querySelectorAll('.tab-btn').forEach(btn => {
