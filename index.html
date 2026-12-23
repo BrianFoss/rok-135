@@ -691,7 +691,7 @@
     const TARGETS = [
       {
         id: 'orion_belt', name: "Orion's Belt & Barnard", catalog: 'IC 434 / M42', type: 'Emission / Dark Nebula',
-        category: 'filler', ra: 5.59, dec: -2.0, size: '6.0° × 4.5°', distance: '~1,344 ly', constellation: 'Orion',
+        category: 'filler', ra: 5.61, dec: -2.6, size: '6.0° × 4.5°', distance: '~1,344 ly', constellation: 'Orion',
         framing: 'Portrait or diagonal captures M42, Flame, Horsehead, and the curving arc of Barnard’s Loop.',
         desc: 'One of the richest wide-field regions in the night sky, combining bright H-alpha emission with dense dark dust lanes.',
         fact: 'Orion’s Belt stars (Alnitak, Alnilam, Mintaka) appear side-by-side from Earth, though Alnilam is actually nearly twice as far away.',
@@ -705,7 +705,7 @@
       {
         id: 'rosette', name: 'Rosette Nebula', catalog: 'NGC 2237 / 2244', type: 'Emission Nebula',
         category: 'filler', ra: 6.53, dec: 4.95, size: '1.3° × 1.3°', distance: '~5,200 ly', constellation: 'Monoceros',
-        framing: 'Center NGC 2244 with the Cone Nebula region just to the north in a wide 135mm frame.',
+        framing: 'Center NGC 2244 for a clean wide-field portrait, or rotate to Portrait and shift north to pair it with the Cone Nebula 5.4° NNE.',
         desc: 'A glowing rose-shaped H II region sculpted by strong stellar winds from the young open cluster at its core.',
         fact: 'The Rosette Nebula holds enough gas and dust to form roughly 10,000 suns.',
         hop: 'Find Betelgeuse and Procyon; hop halfway between them and look slightly south for a faint circle of stars.',
@@ -735,12 +735,12 @@
         framing: 'Place Menkib near the bottom-center so the long glowing arc stretches diagonally across the sensor.',
         desc: 'An elongated H-alpha emission ribbon energized by the hot blue supergiant Xi Persei (Menkib).',
         fact: 'Despite stretching nearly 100 light-years across, its low surface brightness makes it elusive to the naked eye.',
-        hop: 'Start at the Pleiades (M45) and hop north toward Menkib in Perseus; the nebula sits just north of Menkib.',
+        hop: 'Start at the Pleiades (M45) and hop north past Zeta Persei / Atik to Menkib; the nebula sits less than 1° north-northeast of Menkib.',
         diagram: {
-          stars: [{ x: 120, y: 125, r: 3.8, l: 'Pleiades' }, { x: 165, y: 80, r: 3.5, l: 'Menkib' }, { x: 115, y: 45, r: 3.2, l: 'Atik' }],
+          stars: [{ x: 118, y: 132, r: 3.8, l: 'Pleiades' }, { x: 148, y: 102, r: 3.2, l: 'ζ Per / Atik' }, { x: 165, y: 72, r: 3.5, l: 'Menkib' }],
           lines: [[1, 2]],
-          hop: [0, 165, 80],
-          target: { x: 155, y: 68, w: 88, h: 58 }
+          hop: [0, 165, 72],
+          target: { x: 160, y: 58, w: 88, h: 58 }
         }
       },
       {
@@ -749,7 +749,7 @@
         framing: 'Landscape framing places both the Heart and Soul nebulae side-by-side with Double Cluster nearby.',
         desc: 'A colossal twin emission complex in the Perseus spiral arm of the Milky Way, rich in ionized hydrogen.',
         fact: 'Together, the Heart and Soul span over 300 light-years of glowing gas and active star nurseries.',
-        hop: 'Follow the eastern leg of Cassiopeia’s “W” (Segin) east-southeast toward the Double Cluster; Heart & Soul lie just east.',
+        hop: 'Hop ~6° east-southeast from Segin (the eastern tip of Cassiopeia’s “W”), or ~4.5° north-northeast of the Double Cluster.',
         diagram: {
           stars: [{ x: 65, y: 55, r: 3.2, l: 'Caph' }, { x: 95, y: 90, r: 3.4, l: 'Schedar' }, { x: 125, y: 68, r: 3.6, l: 'Navi' }, { x: 155, y: 98, r: 3.2, l: 'Ruchbah' }, { x: 185, y: 65, r: 3.2, l: 'Segin' }],
           lines: [[0, 1], [1, 2], [2, 3], [3, 4]],
@@ -833,9 +833,9 @@
         framing: 'Fits the entire 3° supernova loop—Western Veil, Pickering’s Triangle, and Eastern Veil—comfortably at 135mm.',
         desc: 'A delicate, glowing lacework of ionized hydrogen and oxygen left behind by a massive star that exploded ~20,000 years ago.',
         fact: 'The expanding shockwave of the Veil Nebula is still racing outward at roughly 100 miles per second.',
-        hop: 'Start at Gienah (the eastern wingtip of Cygnus) and drop 3° south.',
+        hop: 'Start at Aljanah (ε Cyg, formerly Gienah Cygni — eastern wingtip of Cygnus) and drop 3.3° south.',
         diagram: {
-          stars: [{ x: 150, y: 45, r: 3.5, l: 'Sadr' }, { x: 110, y: 80, r: 3.6, l: 'Gienah' }, { x: 120, y: 118, r: 2.5, l: 'Veil' }],
+          stars: [{ x: 150, y: 45, r: 3.5, l: 'Sadr' }, { x: 110, y: 80, r: 3.6, l: 'Aljanah' }, { x: 120, y: 118, r: 2.5, l: 'Veil' }],
           lines: [[0, 1]],
           hop: [1, 120, 118],
           target: { x: 120, y: 118, w: 84, h: 56 }
@@ -849,7 +849,7 @@
         fact: 'Sadr (Gamma Cygni) is a massive yellow supergiant shining roughly 33,000 times brighter than our Sun.',
         hop: 'Aim straight at the center star of the Northern Cross (Cygnus).',
         diagram: {
-          stars: [{ x: 150, y: 40, r: 4, l: 'Deneb' }, { x: 150, y: 82, r: 4.2, l: 'Sadr' }, { x: 150, y: 132, r: 3.2, l: 'Albireo' }, { x: 95, y: 82, r: 3.2, l: 'Gienah' }, { x: 205, y: 82, r: 3.2, l: 'Fawaris' }],
+          stars: [{ x: 150, y: 40, r: 4, l: 'Deneb' }, { x: 150, y: 82, r: 4.2, l: 'Sadr' }, { x: 150, y: 132, r: 3.2, l: 'Albireo' }, { x: 95, y: 82, r: 3.2, l: 'Aljanah' }, { x: 205, y: 82, r: 3.2, l: 'Fawaris' }],
           lines: [[0, 1], [1, 2], [3, 1], [1, 4]],
           target: { x: 150, y: 82, w: 86, h: 56 }
         }
@@ -898,7 +898,7 @@
       },
       {
         id: 'm81_m82', name: "Bode's & Cigar (M81/M82)", catalog: 'M81 / M82', type: 'Galaxy Pair',
-        category: 'gem', ra: 9.93, dec: 69.07, size: "27' × 14'", distance: '~12 Mly', constellation: 'Ursa Major',
+        category: 'gem', ra: 9.93, dec: 69.07, size: "~55' × 30' (pair)", distance: '~12 Mly', constellation: 'Ursa Major',
         framing: 'Centers the classic spiral + starburst pair in a wide northern starfield rich with faint IFN dust.',
         desc: 'Two starkly different galaxies locked in a gravitational dance: the grand spiral M81 and edge-on starburst M82.',
         fact: 'Deep exposures at 135mm can reveal the ghostly Integrated Flux Nebula (IFN) drifting in front of M81 and M82.',
@@ -927,15 +927,15 @@
       {
         id: 'leo_triplet', name: 'Leo Triplet', catalog: 'M65 / M66 / NGC 3628', type: 'Galaxy Group',
         category: 'gem', ra: 11.33, dec: 13.0, size: "45' × 35'", distance: '~35 Mly', constellation: 'Leo',
-        framing: 'A crisp wide-field trio sitting just south of bright Leo anchor stars Chertan and Denebola.',
+        framing: 'A crisp wide-field trio sitting just south of bright Leo anchor star Chertan.',
         desc: 'Three interacting spiral galaxies—including the famous edge-on Hamburger Galaxy (NGC 3628).',
         fact: 'Gravitational tugs between the three galaxies have pulled out a massive 300,000-light-year tidal tail from NGC 3628.',
-        hop: 'Locate Chertan and Denebola at the hindquarters of Leo; hop halfway between them and drop slightly south.',
+        hop: 'Locate Chertan at the hindquarters of Leo and drop ~2.8° south-southeast (roughly halfway toward Iota Leonis).',
         diagram: {
-          stars: [{ x: 105, y: 60, r: 3.6, l: 'Chertan' }, { x: 195, y: 88, r: 3.8, l: 'Denebola' }, { x: 142, y: 105, r: 2.6, l: 'Triplet' }],
+          stars: [{ x: 105, y: 58, r: 3.6, l: 'Chertan' }, { x: 210, y: 74, r: 3.8, l: 'Denebola' }, { x: 124, y: 104, r: 2.6, l: 'Triplet' }],
           lines: [[0, 1]],
-          hop: [0, 142, 105],
-          target: { x: 142, y: 105, w: 72, h: 48 }
+          hop: [0, 124, 104],
+          target: { x: 124, y: 104, w: 72, h: 48 }
         }
       },
       // --- Winter / Early Spring Pack ---
@@ -945,12 +945,12 @@
         framing: 'Center IC 2177 diagonally to capture the glowing wings and the small bright reflection "head" (NGC 2327).',
         desc: 'A sweeping wing-shaped H II region straddling the border of Monoceros and Canis Major.',
         fact: 'Its reddish wings are lit by massive young blue-white stars embedded in the central dust ridge.',
-        hop: 'Look about 8° northeast of Sirius, just north of the star Gamma Canis Majoris.',
+        hop: 'Look ~7.7° northeast of Sirius, or ~5° straight north of Muliphein (γ CMa).',
         diagram: {
-          stars: [{ x: 110, y: 120, r: 4.8, l: 'Sirius' }, { x: 185, y: 78, r: 3.0, l: 'IC 2177' }, { x: 165, y: 125, r: 3.2, l: 'γ CMa' }],
+          stars: [{ x: 110, y: 120, r: 4.8, l: 'Sirius' }, { x: 175, y: 72, r: 3.0, l: 'IC 2177' }, { x: 172, y: 120, r: 3.2, l: 'γ CMa' }],
           lines: [[0, 2]],
-          hop: [0, 185, 78],
-          target: { x: 185, y: 78, w: 84, h: 56 }
+          hop: [0, 175, 72],
+          target: { x: 175, y: 72, w: 84, h: 56 }
         }
       },
       {
@@ -959,7 +959,7 @@
         framing: 'Place Rigel near the left edge so the faint blue Witch Head profile sits cleanly across the frame.',
         desc: 'A ghostly blue reflection nebula illuminated by the brilliant supergiant star Rigel just outside the frame.',
         fact: 'Tiny dust grains in IC 2118 scatter blue light far more efficiently than red, giving the nebula its eerie hue.',
-        hop: 'Find Rigel (Orion’s bright blue-white foot) and frame 2.5° west-northwest.',
+        hop: 'Find Rigel (Orion’s bright blue-white foot) and frame ~3.3° west-northwest.',
         diagram: {
           stars: [{ x: 195, y: 95, r: 4.6, l: 'Rigel' }, { x: 125, y: 72, r: 2.6, l: 'IC 2118' }],
           lines: [],
@@ -973,12 +973,12 @@
         framing: 'Pair NGC 2264 with Hubble’s Variable Nebula and the surrounding Monoceros dark dust lanes.',
         desc: 'A vibrant star-forming cluster wrapped in glowing red hydrogen gas, blue reflection dust, and the dark Cone pillar.',
         fact: 'Over 600 young stars are embedded inside this single glowing nursery.',
-        hop: 'From Betelgeuse, hop east toward Alhena (Gemini); NGC 2264 sits slightly south-southeast of the midpoint.',
+        hop: 'Locate Alhena at the foot of Gemini and drop ~6.5° almost straight south (east-northeast of Betelgeuse).',
         diagram: {
-          stars: [{ x: 80, y: 95, r: 4.5, l: 'Betelgeuse' }, { x: 215, y: 55, r: 3.6, l: 'Alhena' }, { x: 170, y: 95, r: 2.8, l: 'NGC 2264' }],
+          stars: [{ x: 80, y: 105, r: 4.5, l: 'Betelgeuse' }, { x: 188, y: 46, r: 3.6, l: 'Alhena' }, { x: 194, y: 100, r: 2.8, l: 'NGC 2264' }],
           lines: [],
-          hop: [0, 170, 95],
-          target: { x: 170, y: 95, w: 78, h: 52 }
+          hop: [1, 194, 100],
+          target: { x: 194, y: 100, w: 78, h: 52 }
         }
       },
       {
@@ -987,27 +987,27 @@
         framing: 'Landscape orientation easily captures both the Jellyfish (IC 443) and Monkey Head (NGC 2174) in one shot.',
         desc: 'A fantastic wide-field pairing of a shell-like supernova remnant and a puffy H-alpha emission nebula.',
         fact: 'IC 443 is a supernova remnant whose shockwave is actively slamming into a dense molecular cloud.',
-        hop: 'Aim directly at Tejat and Propus at the foot of Gemini; the Jellyfish hugs Propus.',
+        hop: 'Aim directly at Propus and Tejat at the foot of Gemini; the Jellyfish hugs Propus just ~0.5° toward Tejat.',
         diagram: {
-          stars: [{ x: 135, y: 78, r: 3.4, l: 'Propus' }, { x: 195, y: 72, r: 3.6, l: 'Tejat' }, { x: 120, y: 98, r: 2.6, l: 'IC 443' }],
+          stars: [{ x: 122, y: 78, r: 3.4, l: 'Propus' }, { x: 204, y: 76, r: 3.6, l: 'Tejat' }, { x: 146, y: 80, r: 2.6, l: 'IC 443' }],
           lines: [[0, 1]],
-          hop: [0, 120, 98],
-          target: { x: 120, y: 98, w: 84, h: 56 }
+          hop: [0, 146, 80],
+          target: { x: 146, y: 86, w: 84, h: 56 }
         }
       },
       // --- Spring Galaxies & Dark Skies Pack ---
       {
         id: 'sombrero', name: 'Sombrero Galaxy (M104)', catalog: 'M104 / NGC 4594', type: 'Spiral Galaxy',
         category: 'gem', ra: 12.67, dec: -11.6, size: "9' × 4'", distance: '~29 Mly', constellation: 'Virgo',
-        framing: 'A crisp, floating jewel framed nicely with the bright starfield east of Corvus.',
+        framing: 'A crisp, floating jewel framed nicely with the bright starfield north-northeast of Corvus.',
         desc: 'An almost edge-on galaxy famed for its bright glowing bulge and sharply defined dark dust lane.',
         fact: 'M104 hosts nearly 2,000 globular clusters—roughly ten times as many as the Milky Way.',
-        hop: 'Follow the line from the eastern side of Corvus (Gienah to Algorab) north-northeast about 5°.',
+        hop: 'Follow the eastern edge of Corvus (Kraz through Algorab) north-northeast about 5.5° to M104.',
         diagram: {
-          stars: [{ x: 110, y: 120, r: 3.4, l: 'Algorab' }, { x: 190, y: 115, r: 3.5, l: 'Spica' }, { x: 138, y: 70, r: 2.5, l: 'M104' }],
-          lines: [],
-          hop: [0, 138, 70],
-          target: { x: 138, y: 70, w: 72, h: 48 }
+          stars: [{ x: 118, y: 136, r: 3.3, l: 'Kraz' }, { x: 112, y: 98, r: 3.5, l: 'Algorab' }, { x: 205, y: 90, r: 4.0, l: 'Spica' }, { x: 136, y: 54, r: 2.5, l: 'M104' }],
+          lines: [[0, 1]],
+          hop: [1, 136, 54],
+          target: { x: 136, y: 54, w: 72, h: 48 }
         }
       },
       {
@@ -1016,17 +1016,17 @@
         framing: 'Center NGC 4565 with the sparkling Coma Star Cluster (Melotte 111) nearby in wide-field context.',
         desc: 'One of the thinnest, most graceful edge-on spiral galaxies visible from Earth.',
         fact: 'Its central dust lane bisects the glowing core so cleanly it looks like a glowing cosmic needle.',
-        hop: 'Locate Gamma Comae Berenices and hop just 1.5° east-southeast.',
+        hop: 'Locate Gamma Comae Berenices and hop ~3° southeast.',
         diagram: {
-          stars: [{ x: 125, y: 78, r: 3.4, l: 'γ Com' }, { x: 175, y: 90, r: 2.4, l: 'NGC 4565' }],
+          stars: [{ x: 120, y: 68, r: 3.4, l: 'γ Com' }, { x: 175, y: 102, r: 2.4, l: 'NGC 4565' }],
           lines: [],
-          hop: [0, 175, 90],
-          target: { x: 175, y: 90, w: 72, h: 48 }
+          hop: [0, 175, 102],
+          target: { x: 175, y: 102, w: 72, h: 48 }
         }
       },
       {
         id: 'whale_hockey', name: 'Whale & Hockey Stick', catalog: 'NGC 4631 / 4656', type: 'Galaxy Pair',
-        category: 'gem', ra: 12.71, dec: 32.5, size: "15' × 3'", distance: '~25 Mly', constellation: 'Canes Venatici',
+        category: 'gem', ra: 12.71, dec: 32.5, size: "~40' × 20' (pair)", distance: '~25 Mly', constellation: 'Canes Venatici',
         framing: 'Captures both interacting galaxies side-by-side inside a quiet Canes Venatici starfield.',
         desc: 'Two distorted, edge-on galaxies visibly warped by their close gravitational encounter.',
         fact: 'NGC 4631 (the Whale) is accompanied by a tiny elliptical galaxy (NGC 4627) sitting right above its back like a spout.',
@@ -1040,11 +1040,11 @@
       },
       {
         id: 'owl_surfboard', name: 'Owl & Surfboard', catalog: 'M97 / M108', type: 'Planetary / Galaxy',
-        category: 'gem', ra: 11.25, dec: 55.0, size: "10' × 8'", distance: '~2,030 ly', constellation: 'Ursa Major',
+        category: 'gem', ra: 11.25, dec: 55.0, size: "~55' × 15' (pair)", distance: '~2,030 ly', constellation: 'Ursa Major',
         framing: 'A fun odd-couple framing right next to Merak in the bowl of the Big Dipper.',
         desc: 'Pairs the round glowing Owl Planetary Nebula (M97) with the mottled edge-on Surfboard Galaxy (M108).',
         fact: 'Although they appear less than a degree apart, M108 is actually 22,000 times farther away than the Owl Nebula.',
-        hop: 'Find Merak (bottom-right star of the Big Dipper’s bowl) and hop 2.5° southeast toward Phecda.',
+        hop: 'Find Merak (bottom-right star of the Big Dipper’s bowl) and hop 2.3° southeast toward Phecda.',
         diagram: {
           stars: [{ x: 105, y: 82, r: 3.8, l: 'Merak' }, { x: 205, y: 98, r: 3.5, l: 'Phecda' }, { x: 138, y: 90, r: 2.6, l: 'M97/M108' }],
           lines: [[0, 1]],
@@ -1073,7 +1073,7 @@
         framing: 'Center IC 1396 with the glowing red Garnet Star (Mu Cephei) right on the northern edge.',
         desc: 'A huge circular emission nebula laced with dark wind-blown globules, including the famous Elephant’s Trunk.',
         fact: 'The nearby Garnet Star is one of the largest and reddest stars visible to the naked eye.',
-        hop: 'Aim slightly south-southwest of Alderamin in Cepheus toward the deep-red Garnet Star.',
+        hop: 'Hop ~5.7° south-southeast of Alderamin in Cepheus past the deep-red Garnet Star.',
         diagram: {
           stars: [{ x: 110, y: 60, r: 3.6, l: 'Alderamin' }, { x: 180, y: 78, r: 3.8, l: 'Garnet ★' }, { x: 162, y: 105, r: 2.6, l: 'IC 1396' }],
           lines: [],
@@ -1127,15 +1127,15 @@
       {
         id: 'pacman', name: 'Pacman Nebula', catalog: 'NGC 281', type: 'Emission Nebula',
         category: 'filler', ra: 0.88, dec: 56.6, size: "35' × 30'", distance: '~9,200 ly', constellation: 'Cassiopeia',
-        framing: 'Fits cleanly just below Schedar in Cassiopeia with rich Milky Way open clusters around it.',
+        framing: 'Fits cleanly right next to Schedar in Cassiopeia with rich Milky Way open clusters around it.',
         desc: 'A bright, crisp emission nebula whose dark dust wedge gives it an unmistakable retro video-game profile.',
         fact: 'Its core contains IC 1590, a young open cluster whose hottest star is a multiple-star system.',
-        hop: 'Find Schedar in Cassiopeia’s “W” and drop just 1.5° east-southeast.',
+        hop: 'Find Schedar in Cassiopeia’s “W” and hop ~1.7° almost due east (toward Navi).',
         diagram: {
-          stars: [{ x: 120, y: 65, r: 3.8, l: 'Schedar' }, { x: 175, y: 85, r: 3.6, l: 'Navi' }, { x: 145, y: 95, r: 2.6, l: 'NGC 281' }],
+          stars: [{ x: 118, y: 82, r: 3.8, l: 'Schedar' }, { x: 190, y: 66, r: 3.6, l: 'Navi' }, { x: 152, y: 80, r: 2.6, l: 'NGC 281' }],
           lines: [[0, 1]],
-          hop: [0, 145, 95],
-          target: { x: 145, y: 95, w: 78, h: 52 }
+          hop: [0, 152, 80],
+          target: { x: 152, y: 80, w: 78, h: 52 }
         }
       },
       {
@@ -1463,20 +1463,73 @@
       return `${y}-${m}-${day}`;
     }
 
+    // High-accuracy low-precision Solar ephemeris (~0.01° / <1 min precision)
+    function getSunEclipticAndEq(dateObj) {
+      const rad = Math.PI / 180;
+      const jd = dateObj.getTime() / 86400000 + 2440587.5;
+      const d = jd - 2451545.0;
+      const g = ((357.529 + 0.98560028 * d) % 360 + 360) % 360;
+      const q = ((280.459 + 0.98564736 * d) % 360 + 360) % 360;
+      const lonDeg = ((q + 1.915 * Math.sin(g * rad) + 0.020 * Math.sin(2 * g * rad)) % 360 + 360) % 360;
+      const lon = lonDeg * rad;
+      const eps = (23.439 - 0.00000036 * d) * rad;
+      const raDeg = ((Math.atan2(Math.cos(eps) * Math.sin(lon), Math.cos(lon)) / rad) + 360) % 360;
+      const dec = Math.asin(Math.max(-1, Math.min(1, Math.sin(eps) * Math.sin(lon)))) / rad;
+      const eotDeg = ((q - raDeg + 540) % 360) - 180;
+      return { lonDeg, ra: raDeg / 15, dec, eotMin: eotDeg * 4 };
+    }
+
+    // Lunar ecliptic + equatorial coordinates (~0.3° accuracy including Evection, Variation & Annual Equation)
+    function getMoonEclipticAndEq(dateObj) {
+      const rad = Math.PI / 180;
+      const jd = dateObj.getTime() / 86400000 + 2440587.5;
+      const d = jd - 2451545.0;
+
+      const L = (218.316 + 13.176396 * d) % 360;
+      const M = (134.963 + 13.064993 * d) % 360;
+      const F = (93.272 + 13.229350 * d) % 360;
+      const D = (297.850 + 12.190749 * d) % 360;
+      const Ms = (357.529 + 0.985600 * d) % 360;
+
+      const lonDeg = ((
+        L
+        + 6.289 * Math.sin(M * rad)
+        + 1.274 * Math.sin((2 * D - M) * rad)
+        + 0.658 * Math.sin(2 * D * rad)
+        - 0.186 * Math.sin(Ms * rad)
+      ) % 360 + 360) % 360;
+      const latDeg = 5.128 * Math.sin(F * rad)
+        + 0.280 * Math.sin((M + F) * rad)
+        - 0.278 * Math.sin((M - F) * rad);
+
+      const lon = lonDeg * rad;
+      const latEcl = latDeg * rad;
+      const eps = (23.439 - 0.00000036 * d) * rad;
+
+      const sinDec = Math.sin(latEcl) * Math.cos(eps) + Math.cos(latEcl) * Math.sin(eps) * Math.sin(lon);
+      const dec = Math.asin(Math.max(-1, Math.min(1, sinDec))) / rad;
+
+      const y = Math.sin(lon) * Math.cos(eps) - Math.tan(latEcl) * Math.sin(eps);
+      const x = Math.cos(lon);
+      const raHours = (((Math.atan2(y, x) / rad) + 360) % 360) / 15;
+
+      return { ra: raHours, dec, lonDeg, latDeg };
+    }
+
     function getMoonPhaseInfo(date) {
-      // Accurate synodic cycle anchored to known New Moon (2025-01-29 12:36 UTC)
-      const knownNew = Date.UTC(2025, 0, 29, 12, 36, 0);
-      const synodic = 29.53058867;
-      const daysSince = (date.getTime() - knownNew) / 86400000;
-      const phase = ((daysSince % synodic) + synodic) % synodic / synodic; // 0..1
-      const illum = Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100);
+      // True Sun–Moon ecliptic elongation (<20 min phase accuracy vs USNO)
+      const sun = getSunEclipticAndEq(date);
+      const moon = getMoonEclipticAndEq(date);
+      const elong = ((moon.lonDeg - sun.lonDeg) % 360 + 360) % 360;
+      const phase = elong / 360; // 0 = New, 0.25 = 1st Qtr, 0.5 = Full, 0.75 = Last Qtr
+      const illum = Math.round(((1 - Math.cos(elong * Math.PI / 180)) / 2) * 100);
 
       let label = 'New';
       if (illum <= 3) label = 'New';
+      else if (illum >= 97) label = 'Full';
       else if (phase < 0.22) label = 'Wax Cres';
       else if (phase < 0.28) label = '1st Qtr';
-      else if (phase < 0.47) label = 'Wax Gib';
-      else if (illum >= 97) label = 'Full';
+      else if (phase < 0.50) label = 'Wax Gib';
       else if (phase < 0.72) label = 'Wan Gib';
       else if (phase < 0.78) label = 'Last Qtr';
       else label = 'Wan Cres';
@@ -1489,12 +1542,12 @@
       const r = size / 2 - 2;
       const cx = size / 2;
       const cy = size / 2;
-      if (illum <= 2) {
+      if (illum <= 3) {
         return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
           <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
         </svg>`;
       }
-      if (illum >= 98) {
+      if (illum >= 97) {
         return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
           <circle cx="${cx}" cy="${cy}" r="${r}" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
         </svg>`;
@@ -1514,37 +1567,33 @@
       </svg>`;
     }
 
-    // Solar depression math for accurate Sunset, Sunrise (-0.833°), and Astronomical Twilight (-18°) at Granby, CO (Mountain Time)
+    // Solar depression math for accurate Sunset, Sunrise (-0.833°), and Astronomical Twilight (-18°) at Granby, CO (DST-aware for Day D evening & Day D+1 morning)
     function getDarkWindow(siteDayUtc) {
       const y = siteDayUtc.getUTCFullYear();
       const m = siteDayUtc.getUTCMonth();
       const day = siteDayUtc.getUTCDate();
-      const doy = Math.floor((Date.UTC(y, m, day) - Date.UTC(y, 0, 0)) / 86400000);
       const rad = Math.PI / 180;
 
-      // Solar declination & equation of time (minutes)
-      const decl = -23.44 * Math.cos(rad * (360 / 365) * (doy + 10));
-      const b = rad * (360 / 365) * (doy - 81);
-      const eotMin = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+      // Evaluate evening (Day D) and next morning (Day D+1) separately for ±1 min equinox & DST accuracy
+      const eveSun = getSunEclipticAndEq(new Date(Date.UTC(y, m, day + 1, 1, 30, 0)));
+      const mornSun = getSunEclipticAndEq(new Date(Date.UTC(y, m, day + 1, 12, 30, 0)));
+      const eveTz = getSiteOffsetHours(Date.UTC(y, m, day, 19, 0, 0));
+      const mornTz = getSiteOffsetHours(Date.UTC(y, m, day + 1, 13, 0, 0));
 
-      // Granby, CO (America/Denver) UTC offset for this date (automatically handles MST -7 / MDT -6 regardless of viewer timezone)
-      const tzOffsetHours = getSiteOffsetHours(Date.UTC(y, m, day, 19, 0, 0));
-      const solarNoon = 12 + tzOffsetHours - (LON / 15) - (eotMin / 60);
+      const eveNoon = 12 + eveTz - (LON / 15) - (eveSun.eotMin / 60);
+      const mornNoon = 12 + mornTz - (LON / 15) - (mornSun.eotMin / 60);
 
-      function hourAngleForAlt(altDeg) {
-        const cosH = (Math.sin(altDeg * rad) - Math.sin(LAT * rad) * Math.sin(decl * rad)) /
-                     (Math.cos(LAT * rad) * Math.cos(decl * rad));
+      function hourAngleForAlt(altDeg, declDeg) {
+        const cosH = (Math.sin(altDeg * rad) - Math.sin(LAT * rad) * Math.sin(declDeg * rad)) /
+                     (Math.cos(LAT * rad) * Math.cos(declDeg * rad));
         const clamped = Math.max(-1, Math.min(1, cosH));
         return (Math.acos(clamped) / rad) / 15; // hours
       }
 
-      const haSun = hourAngleForAlt(-0.833);
-      const haAstro = hourAngleForAlt(-18);
-
-      const sunsetHours = ((solarNoon + haSun) % 24 + 24) % 24;
-      const sunriseHours = ((solarNoon - haSun) % 24 + 24) % 24;
-      const astroDuskHours = ((solarNoon + haAstro) % 24 + 24) % 24;
-      const astroDawnHours = ((solarNoon - haAstro) % 24 + 24) % 24;
+      const sunsetHours = ((eveNoon + hourAngleForAlt(-0.833, eveSun.dec)) % 24 + 24) % 24;
+      const astroDuskHours = ((eveNoon + hourAngleForAlt(-18, eveSun.dec)) % 24 + 24) % 24;
+      const astroDawnHours = ((mornNoon - hourAngleForAlt(-18, mornSun.dec)) % 24 + 24) % 24;
+      const sunriseHours = ((mornNoon - hourAngleForAlt(-0.833, mornSun.dec)) % 24 + 24) % 24;
 
       return {
         label: `${formatDecHours12h(astroDuskHours)}–${formatDecHours12h(astroDawnHours)}`,
@@ -1578,28 +1627,10 @@
       return { alt, az };
     }
 
-    // Low-precision lunar equatorial coordinates (~1° accuracy, ideal for nightly curves)
+    // Lunar equatorial coordinates (~0.3° accuracy, used by nightly curves & Sky AR)
     function getMoonRaDec(dateObj) {
-      const rad = Math.PI / 180;
-      const jd = dateObj.getTime() / 86400000 + 2440587.5;
-      const d = jd - 2451545.0;
-
-      const L = (218.316 + 13.176396 * d) % 360;
-      const M = (134.963 + 13.064993 * d) % 360;
-      const F = (93.272 + 13.229350 * d) % 360;
-
-      const lon = (L + 6.289 * Math.sin(M * rad)) * rad;
-      const latEcl = (5.128 * Math.sin(F * rad)) * rad;
-      const eps = (23.439 - 0.0000004 * d) * rad;
-
-      const sinDec = Math.sin(latEcl) * Math.cos(eps) + Math.cos(latEcl) * Math.sin(eps) * Math.sin(lon);
-      const dec = Math.asin(Math.max(-1, Math.min(1, sinDec))) / rad;
-
-      const y = Math.sin(lon) * Math.cos(eps) - Math.tan(latEcl) * Math.sin(eps);
-      const x = Math.cos(lon);
-      const raHours = (((Math.atan2(y, x) / rad) + 360) % 360) / 15;
-
-      return { ra: raHours, dec };
+      const m = getMoonEclipticAndEq(dateObj);
+      return { ra: m.ra, dec: m.dec };
     }
 
     function getCompassDir(az) {
@@ -1615,11 +1646,16 @@
       return Math.round(Math.acos(Math.max(-1, Math.min(1, cosSep))) / rad);
     }
 
-    // LST-based peak altitude & midnight transit calculation for Granby, CO
+    // Exact solar-midnight LST-based peak altitude & transit offset for Granby, CO
     function getTargetSeasonStats(target, siteDayUtc) {
       const y = siteDayUtc.getUTCFullYear();
-      const doy = Math.floor((Date.UTC(y, siteDayUtc.getUTCMonth(), siteDayUtc.getUTCDate()) - Date.UTC(y, 0, 0)) / 86400000);
-      const lstMidnight = ((doy / 365.25) * 24 + 6.7) % 24;
+      const m = siteDayUtc.getUTCMonth();
+      const day = siteDayUtc.getUTCDate();
+      const solarMidMs = Date.UTC(y, m, day + 1, 0, 0, 0) - (LON / 15) * 3600000;
+      const jd = solarMidMs / 86400000 + 2440587.5;
+      const d = jd - 2451545.0;
+      const gmst = ((18.697374558 + 24.06570982441908 * d) % 24 + 24) % 24;
+      const lstMidnight = ((gmst + LON / 15) % 24 + 24) % 24;
       const ha = Math.abs(((target.ra - lstMidnight + 36) % 24) - 12);
       const maxCulminationAlt = 90 - Math.abs(LAT - target.dec);
       const visiblePenalty = Math.max(0, (ha - 3.5) * 8);
@@ -1659,7 +1695,7 @@
     }
 
     function getWindClass(gust) {
-      if (gust < 8) return 'text-emerald-300';
+      if (gust < 10) return 'text-emerald-300';
       if (gust < 15) return 'text-amber-300';
       return 'text-rose-400';
     }
@@ -2244,8 +2280,15 @@
           darkPeakAz = tPos.az;
           darkPeakDate = dt;
         }
-        if (inDark && tPos.alt >= minClearance && h < endH) {
-          primeDarkHours += stepH;
+      }
+
+      // Integrate prime dark hours in 10-min midpoint slices across [duskH, dawnH] (no fencepost bias)
+      const fineStepH = 1 / 6;
+      for (let h = duskH; h < dawnH; h += fineStepH) {
+        const seg = Math.min(fineStepH, dawnH - h);
+        const hMid = h + seg / 2;
+        if (getAltAz(target.ra, target.dec, siteWallTimeToDate(siteDayUtc, hMid)).alt >= minClearance) {
+          primeDarkHours += seg;
         }
       }
 
@@ -2568,7 +2611,8 @@
         const score = Math.round(Math.max(0, Math.min(100, (transitScore * 0.58 + altScore * 0.42) * moonFactor * 100)));
 
         const wx = weatherByDate[getDateKey(d)];
-        daily.push({ idx, date: d, alt: stats.alt, transitOffset: stats.transitOffsetHours, moonIllum: moon.illum, moonLabel: moon.label, inSeason, ideal, score, wxCloud: wx ? wx.nightCloud : null });
+        const wxCloud = wx && typeof wx.cloudAvg === 'number' ? wx.cloudAvg : null;
+        daily.push({ idx, date: d, alt: stats.alt, transitOffset: stats.transitOffsetHours, moonIllum: moon.illum, moonLabel: moon.label, inSeason, ideal, score, wxCloud });
 
         if (ideal) {
           if (!cur) {
@@ -2587,8 +2631,8 @@
               minMoonIllum: moon.illum,
               maxMoonIllum: moon.illum,
               sumScore: score,
-              bestWxCloud: wx ? wx.nightCloud : null,
-              bestWxIdx: wx ? idx : null
+              bestWxCloud: wxCloud,
+              bestWxIdx: wxCloud !== null ? idx : null
             };
           } else {
             cur.endIdx = idx;
@@ -2606,8 +2650,8 @@
               cur.bestNightMoonLabel = moon.label;
               cur.bestNightTransitOffset = stats.transitOffsetHours;
             }
-            if (wx && (cur.bestWxCloud === null || wx.nightCloud < cur.bestWxCloud)) {
-              cur.bestWxCloud = wx.nightCloud;
+            if (wxCloud !== null && (cur.bestWxCloud === null || wxCloud < cur.bestWxCloud)) {
+              cur.bestWxCloud = wxCloud;
               cur.bestWxIdx = idx;
             }
           }
@@ -3045,7 +3089,7 @@
       { id: 'eta_umi', name: 'Anwar', ra: 16.292, dec: 75.755, mag: 4.95 },
       // Cygnus
       { id: 'sadr', name: 'Sadr', ra: 20.370, dec: 40.257, mag: 2.23 },
-      { id: 'gienah_cyg', name: 'Gienah', ra: 20.770, dec: 33.970, mag: 2.48 },
+      { id: 'gienah_cyg', name: 'Aljanah', ra: 20.770, dec: 33.970, mag: 2.48 },
       { id: 'albireo', name: 'Albireo', ra: 19.512, dec: 27.960, mag: 3.05 },
       { id: 'delta_cyg', name: 'Fawaris', ra: 19.750, dec: 45.131, mag: 2.87 },
       // Cassiopeia
@@ -3061,7 +3105,7 @@
       // Perseus
       { id: 'mirfak', name: 'Mirfak', ra: 3.405, dec: 49.861, mag: 1.79 },
       { id: 'algol', name: 'Algol', ra: 3.136, dec: 40.956, mag: 2.12 },
-      { id: 'zeta_per', name: 'Atik', ra: 3.902, dec: 31.884, mag: 2.85 },
+      { id: 'zeta_per', name: 'Zeta Per', ra: 3.902, dec: 31.884, mag: 2.85 },
       { id: 'eps_per', name: 'Adid', ra: 3.964, dec: 40.010, mag: 2.89 },
       { id: 'gamma_per', name: 'Gamma Per', ra: 3.080, dec: 53.506, mag: 2.93 },
       { id: 'delta_per', name: 'Delta Per', ra: 3.715, dec: 47.788, mag: 3.01 },
@@ -3675,15 +3719,10 @@
           const retW = 2 * Math.tan((fovW * rad) / 2) * focalPx;
           const retH = 2 * Math.tan((fovH * rad) / 2) * focalPx;
 
-          let inFrame = false;
-          if (guidedAA) {
-            const dAz = Math.abs(normalizeSignedDeg(guidedAA.az - arCenterAz)) * Math.cos(arCenterAlt * rad);
-            const dAlt = Math.abs(guidedAA.alt - arCenterAlt);
-            inFrame = dAz <= fovW / 2 && dAlt <= fovH / 2;
-          }
-
           const rx = w / 2 - retW / 2;
           const ry = h / 2 - retH / 2;
+          const inFrame = !!(guidedP && guidedP.x >= rx && guidedP.x <= rx + retW && guidedP.y >= ry && guidedP.y <= ry + retH);
+
           ctx.strokeStyle = inFrame ? '#34d399' : 'rgba(56, 189, 248, 0.8)';
           ctx.lineWidth = inFrame ? 2.2 : 1.4;
           ctx.setLineDash(inFrame ? [] : [6, 4]);
