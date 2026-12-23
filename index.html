@@ -3001,7 +3001,7 @@
     // 6C. AR SKY FINDER (CALIBRATABLE STAR-HOP OVERLAY)
     // =========================================================
     const AR_STARS = [
-      // Bright navigation & constellation stars (RA hours, Dec deg, visual mag)
+      // Core bright navigation & Orion
       { id: 'polaris', name: 'Polaris', ra: 2.530, dec: 89.264, mag: 2.0 },
       { id: 'sirius', name: 'Sirius', ra: 6.752, dec: -16.716, mag: -1.46 },
       { id: 'arcturus', name: 'Arcturus', ra: 14.261, dec: 19.182, mag: -0.05 },
@@ -3019,51 +3019,220 @@
       { id: 'regulus', name: 'Regulus', ra: 10.140, dec: 11.967, mag: 1.35 },
       { id: 'castor', name: 'Castor', ra: 7.577, dec: 31.888, mag: 1.58 },
       { id: 'bellatrix', name: 'Bellatrix', ra: 5.419, dec: 6.350, mag: 1.64 },
+      { id: 'meissa', name: 'Meissa', ra: 5.586, dec: 9.934, mag: 3.39 },
       { id: 'elnath', name: 'Elnath', ra: 5.438, dec: 28.608, mag: 1.65 },
       { id: 'alnilam', name: 'Alnilam', ra: 5.604, dec: -1.202, mag: 1.69 },
       { id: 'alnitak', name: 'Alnitak', ra: 5.679, dec: -1.943, mag: 1.77 },
       { id: 'mintaka', name: 'Mintaka', ra: 5.533, dec: -0.299, mag: 2.23 },
       { id: 'saiph', name: 'Saiph', ra: 5.796, dec: -9.670, mag: 2.09 },
+      // Ursa Major (Big Dipper)
       { id: 'alioth', name: 'Alioth', ra: 12.900, dec: 55.960, mag: 1.77 },
       { id: 'dubhe', name: 'Dubhe', ra: 11.062, dec: 61.751, mag: 1.79 },
-      { id: 'mirfak', name: 'Mirfak', ra: 3.405, dec: 49.861, mag: 1.79 },
       { id: 'alkaid', name: 'Alkaid', ra: 13.792, dec: 49.313, mag: 1.86 },
-      { id: 'menkalinan', name: 'Menkalinan', ra: 5.992, dec: 44.948, mag: 1.90 },
       { id: 'mizar', name: 'Mizar', ra: 13.399, dec: 54.925, mag: 2.23 },
       { id: 'merak', name: 'Merak', ra: 11.031, dec: 56.382, mag: 2.37 },
       { id: 'phecda', name: 'Phecda', ra: 11.897, dec: 53.695, mag: 2.44 },
       { id: 'megrez', name: 'Megrez', ra: 12.257, dec: 57.033, mag: 3.31 },
+      // Ursa Minor (Little Dipper)
+      { id: 'kochab', name: 'Kochab', ra: 14.845, dec: 74.156, mag: 2.07 },
+      { id: 'pherkad', name: 'Pherkad', ra: 15.346, dec: 71.834, mag: 3.00 },
+      { id: 'yildun', name: 'Yildun', ra: 17.537, dec: 86.586, mag: 4.35 },
+      { id: 'urodelus', name: 'Urodelus', ra: 16.766, dec: 82.037, mag: 4.21 },
+      { id: 'zeta_umi', name: 'Alifa', ra: 15.734, dec: 77.794, mag: 4.29 },
+      { id: 'eta_umi', name: 'Anwar', ra: 16.292, dec: 75.755, mag: 4.95 },
+      // Cygnus
       { id: 'sadr', name: 'Sadr', ra: 20.370, dec: 40.257, mag: 2.23 },
       { id: 'gienah_cyg', name: 'Gienah', ra: 20.770, dec: 33.970, mag: 2.48 },
       { id: 'albireo', name: 'Albireo', ra: 19.512, dec: 27.960, mag: 3.05 },
       { id: 'delta_cyg', name: 'Fawaris', ra: 19.750, dec: 45.131, mag: 2.87 },
+      // Cassiopeia
       { id: 'schedar', name: 'Schedar', ra: 0.675, dec: 56.537, mag: 2.24 },
       { id: 'caph', name: 'Caph', ra: 0.153, dec: 59.150, mag: 2.28 },
       { id: 'navi', name: 'Navi', ra: 0.945, dec: 60.717, mag: 2.47 },
       { id: 'ruchbah', name: 'Ruchbah', ra: 1.430, dec: 60.235, mag: 2.68 },
       { id: 'segin', name: 'Segin', ra: 1.907, dec: 63.670, mag: 3.35 },
+      // Auriga
+      { id: 'menkalinan', name: 'Menkalinan', ra: 5.992, dec: 44.948, mag: 1.90 },
       { id: 'hassaleh', name: 'Hassaleh', ra: 4.950, dec: 33.166, mag: 2.69 },
       { id: 'mahasim', name: 'Mahasim', ra: 5.995, dec: 37.213, mag: 2.65 },
-      { id: 'menkib', name: 'Menkib', ra: 3.983, dec: 35.791, mag: 4.04 }
+      // Perseus
+      { id: 'mirfak', name: 'Mirfak', ra: 3.405, dec: 49.861, mag: 1.79 },
+      { id: 'algol', name: 'Algol', ra: 3.136, dec: 40.956, mag: 2.12 },
+      { id: 'zeta_per', name: 'Atik', ra: 3.902, dec: 31.884, mag: 2.85 },
+      { id: 'eps_per', name: 'Adid', ra: 3.964, dec: 40.010, mag: 2.89 },
+      { id: 'gamma_per', name: 'Gamma Per', ra: 3.080, dec: 53.506, mag: 2.93 },
+      { id: 'delta_per', name: 'Delta Per', ra: 3.715, dec: 47.788, mag: 3.01 },
+      { id: 'menkib', name: 'Menkib', ra: 3.983, dec: 35.791, mag: 4.04 },
+      // Taurus
+      { id: 'zeta_tau', name: 'Tianguan', ra: 5.627, dec: 21.143, mag: 3.00 },
+      { id: 'alcyone', name: 'Pleiades', ra: 3.791, dec: 24.105, mag: 2.87 },
+      { id: 'hyadum', name: 'Prima Hyadum', ra: 4.330, dec: 15.628, mag: 3.65 },
+      { id: 'ain', name: 'Ain', ra: 4.477, dec: 19.180, mag: 3.53 },
+      { id: 'theta_tau', name: 'Chamukuy', ra: 4.476, dec: 15.962, mag: 3.40 },
+      // Gemini
+      { id: 'alhena', name: 'Alhena', ra: 6.629, dec: 16.399, mag: 1.93 },
+      { id: 'tejat', name: 'Tejat', ra: 6.383, dec: 22.514, mag: 2.88 },
+      { id: 'mebsuta', name: 'Mebsuta', ra: 6.732, dec: 25.131, mag: 2.98 },
+      { id: 'wasat', name: 'Wasat', ra: 7.335, dec: 21.982, mag: 3.53 },
+      { id: 'alzirr', name: 'Alzirr', ra: 6.755, dec: 12.896, mag: 3.36 },
+      { id: 'propus', name: 'Propus', ra: 6.248, dec: 22.507, mag: 3.28 },
+      // Andromeda
+      { id: 'alpheratz', name: 'Alpheratz', ra: 0.140, dec: 29.091, mag: 2.06 },
+      { id: 'mirach', name: 'Mirach', ra: 1.162, dec: 35.621, mag: 2.05 },
+      { id: 'almach', name: 'Almach', ra: 2.065, dec: 42.330, mag: 2.10 },
+      { id: 'delta_and', name: 'Delta And', ra: 0.655, dec: 30.861, mag: 3.27 },
+      // Pegasus
+      { id: 'markab', name: 'Markab', ra: 23.079, dec: 15.205, mag: 2.49 },
+      { id: 'scheat', name: 'Scheat', ra: 23.063, dec: 28.083, mag: 2.42 },
+      { id: 'algenib', name: 'Algenib', ra: 0.221, dec: 15.184, mag: 2.83 },
+      { id: 'enif', name: 'Enif', ra: 21.736, dec: 9.875, mag: 2.38 },
+      { id: 'biham', name: 'Biham', ra: 22.170, dec: 6.198, mag: 3.52 },
+      // Leo
+      { id: 'denebola', name: 'Denebola', ra: 11.818, dec: 14.572, mag: 2.14 },
+      { id: 'algieba', name: 'Algieba', ra: 10.333, dec: 19.842, mag: 2.01 },
+      { id: 'zosma', name: 'Zosma', ra: 11.235, dec: 20.524, mag: 2.56 },
+      { id: 'chertan', name: 'Chertan', ra: 11.237, dec: 15.430, mag: 3.34 },
+      { id: 'adhafera', name: 'Adhafera', ra: 10.278, dec: 23.417, mag: 3.44 },
+      { id: 'eta_leo', name: 'Eta Leo', ra: 10.122, dec: 16.763, mag: 3.52 },
+      { id: 'rasalas', name: 'Rasalas', ra: 9.879, dec: 26.007, mag: 3.88 },
+      // Canis Major
+      { id: 'adhara', name: 'Adhara', ra: 6.977, dec: -28.972, mag: 1.50 },
+      { id: 'wezen', name: 'Wezen', ra: 7.140, dec: -26.393, mag: 1.84 },
+      { id: 'mirzam', name: 'Mirzam', ra: 6.378, dec: -17.956, mag: 1.98 },
+      { id: 'aludra', name: 'Aludra', ra: 7.401, dec: -29.303, mag: 2.45 },
+      { id: 'muliphein', name: 'Muliphein', ra: 7.063, dec: -15.633, mag: 4.11 },
+      // Canis Minor
+      { id: 'gomeisa', name: 'Gomeisa', ra: 7.453, dec: 8.289, mag: 2.90 },
+      // Lyra
+      { id: 'sulafat', name: 'Sulafat', ra: 18.982, dec: 32.690, mag: 3.24 },
+      { id: 'sheliak', name: 'Sheliak', ra: 18.835, dec: 33.363, mag: 3.45 },
+      { id: 'zeta_lyr', name: 'Zeta Lyr', ra: 18.746, dec: 37.605, mag: 4.36 },
+      { id: 'delta_lyr', name: 'Delta Lyr', ra: 18.908, dec: 36.899, mag: 4.30 },
+      // Aquila
+      { id: 'tarazed', name: 'Tarazed', ra: 19.771, dec: 10.613, mag: 2.72 },
+      { id: 'alshain', name: 'Alshain', ra: 19.922, dec: 6.407, mag: 3.71 },
+      { id: 'theta_aql', name: 'Theta Aql', ra: 20.188, dec: -0.821, mag: 3.23 },
+      { id: 'delta_aql', name: 'Delta Aql', ra: 19.425, dec: 3.115, mag: 3.36 },
+      { id: 'zeta_aql', name: 'Okab', ra: 19.090, dec: 13.863, mag: 2.99 },
+      { id: 'lambda_aql', name: 'Lambda Aql', ra: 19.104, dec: -4.883, mag: 3.43 },
+      // Bootes
+      { id: 'izar', name: 'Izar', ra: 14.750, dec: 27.074, mag: 2.37 },
+      { id: 'muphrid', name: 'Muphrid', ra: 13.911, dec: 18.398, mag: 2.68 },
+      { id: 'seginus', name: 'Seginus', ra: 14.535, dec: 38.308, mag: 3.03 },
+      { id: 'nekkar', name: 'Nekkar', ra: 15.032, dec: 40.391, mag: 3.50 },
+      { id: 'rho_boo', name: 'Rho Boo', ra: 14.530, dec: 30.371, mag: 3.57 },
+      { id: 'delta_boo', name: 'Delta Boo', ra: 15.258, dec: 33.315, mag: 3.47 },
+      // Scorpius
+      { id: 'shaula', name: 'Shaula', ra: 17.560, dec: -37.104, mag: 1.63 },
+      { id: 'sargas', name: 'Sargas', ra: 17.622, dec: -42.998, mag: 1.87 },
+      { id: 'larawag', name: 'Larawag', ra: 16.836, dec: -34.293, mag: 2.29 },
+      { id: 'dschubba', name: 'Dschubba', ra: 16.006, dec: -22.622, mag: 2.32 },
+      { id: 'acrab', name: 'Acrab', ra: 16.091, dec: -19.805, mag: 2.62 },
+      { id: 'pi_sco', name: 'Pi Sco', ra: 15.981, dec: -26.114, mag: 2.89 },
+      { id: 'sigma_sco', name: 'Alniyat', ra: 16.353, dec: -25.593, mag: 2.89 },
+      // Sagittarius (Teapot)
+      { id: 'kaus_aus', name: 'Kaus Australis', ra: 18.403, dec: -34.385, mag: 1.85 },
+      { id: 'nunki', name: 'Nunki', ra: 18.921, dec: -26.297, mag: 2.02 },
+      { id: 'ascella', name: 'Ascella', ra: 19.043, dec: -29.880, mag: 2.59 },
+      { id: 'kaus_med', name: 'Kaus Media', ra: 18.350, dec: -29.828, mag: 2.70 },
+      { id: 'kaus_bor', name: 'Kaus Borealis', ra: 18.466, dec: -25.422, mag: 2.81 },
+      { id: 'alnasl', name: 'Alnasl', ra: 18.097, dec: -30.424, mag: 2.99 },
+      { id: 'phi_sgr', name: 'Phi Sgr', ra: 18.761, dec: -26.991, mag: 3.17 },
+      { id: 'tau_sgr', name: 'Tau Sgr', ra: 19.115, dec: -27.670, mag: 3.32 },
+      // Cepheus
+      { id: 'alderamin', name: 'Alderamin', ra: 21.310, dec: 62.586, mag: 2.44 },
+      { id: 'errai', name: 'Errai', ra: 23.656, dec: 77.632, mag: 3.21 },
+      { id: 'alfirk', name: 'Alfirk', ra: 21.477, dec: 70.561, mag: 3.23 },
+      { id: 'zeta_cep', name: 'Zeta Cep', ra: 22.181, dec: 58.201, mag: 3.35 },
+      { id: 'iota_cep', name: 'Iota Cep', ra: 22.828, dec: 66.200, mag: 3.52 }
     ];
 
     const AR_CONSTELLATIONS = [
       // Orion
+      ['meissa', 'betelgeuse'], ['meissa', 'bellatrix'],
       ['betelgeuse', 'bellatrix'], ['betelgeuse', 'alnitak'], ['bellatrix', 'mintaka'],
       ['mintaka', 'alnilam'], ['alnilam', 'alnitak'],
       ['mintaka', 'rigel'], ['alnitak', 'saiph'], ['rigel', 'saiph'],
-      // Big Dipper
+      // Ursa Major (Big Dipper)
       ['dubhe', 'merak'], ['merak', 'phecda'], ['phecda', 'megrez'],
       ['megrez', 'dubhe'], ['megrez', 'alioth'], ['alioth', 'mizar'], ['mizar', 'alkaid'],
+      // Ursa Minor (Little Dipper)
+      ['polaris', 'yildun'], ['yildun', 'urodelus'], ['urodelus', 'zeta_umi'],
+      ['zeta_umi', 'eta_umi'], ['eta_umi', 'pherkad'], ['pherkad', 'kochab'], ['kochab', 'zeta_umi'],
       // Cassiopeia
       ['caph', 'schedar'], ['schedar', 'navi'], ['navi', 'ruchbah'], ['ruchbah', 'segin'],
+      // Cepheus
+      ['alderamin', 'alfirk'], ['alfirk', 'errai'], ['errai', 'iota_cep'],
+      ['iota_cep', 'zeta_cep'], ['zeta_cep', 'alderamin'], ['alfirk', 'iota_cep'],
       // Cygnus (Northern Cross)
       ['deneb', 'sadr'], ['sadr', 'albireo'], ['delta_cyg', 'sadr'], ['sadr', 'gienah_cyg'],
       // Auriga
       ['capella', 'menkalinan'], ['menkalinan', 'mahasim'], ['mahasim', 'elnath'],
       ['elnath', 'hassaleh'], ['hassaleh', 'capella'],
+      // Perseus
+      ['gamma_per', 'mirfak'], ['mirfak', 'delta_per'], ['delta_per', 'eps_per'],
+      ['eps_per', 'menkib'], ['menkib', 'zeta_per'], ['mirfak', 'algol'],
+      // Taurus
+      ['elnath', 'ain'], ['ain', 'aldebaran'], ['aldebaran', 'theta_tau'],
+      ['theta_tau', 'hyadum'], ['hyadum', 'alcyone'], ['aldebaran', 'zeta_tau'],
+      // Gemini
+      ['castor', 'pollux'], ['castor', 'mebsuta'], ['mebsuta', 'tejat'],
+      ['tejat', 'propus'], ['pollux', 'wasat'], ['wasat', 'alhena'], ['alhena', 'alzirr'],
+      // Andromeda
+      ['alpheratz', 'delta_and'], ['delta_and', 'mirach'], ['mirach', 'almach'],
+      // Pegasus (Great Square + neck)
+      ['alpheratz', 'scheat'], ['scheat', 'markab'], ['markab', 'algenib'],
+      ['algenib', 'alpheratz'], ['markab', 'biham'], ['biham', 'enif'],
+      // Leo
+      ['regulus', 'eta_leo'], ['eta_leo', 'algieba'], ['algieba', 'adhafera'],
+      ['adhafera', 'rasalas'], ['algieba', 'zosma'], ['zosma', 'denebola'],
+      ['denebola', 'chertan'], ['chertan', 'zosma'], ['regulus', 'chertan'],
+      // Canis Major
+      ['mirzam', 'sirius'], ['sirius', 'muliphein'], ['sirius', 'wezen'],
+      ['wezen', 'adhara'], ['wezen', 'aludra'],
+      // Canis Minor
+      ['procyon', 'gomeisa'],
+      // Lyra
+      ['vega', 'zeta_lyr'], ['zeta_lyr', 'delta_lyr'], ['delta_lyr', 'sulafat'],
+      ['sulafat', 'sheliak'], ['sheliak', 'zeta_lyr'],
+      // Aquila
+      ['tarazed', 'altair'], ['altair', 'alshain'], ['altair', 'delta_aql'],
+      ['delta_aql', 'zeta_aql'], ['delta_aql', 'lambda_aql'], ['altair', 'theta_aql'],
+      // Bootes
+      ['arcturus', 'muphrid'], ['arcturus', 'izar'], ['izar', 'delta_boo'],
+      ['delta_boo', 'nekkar'], ['nekkar', 'seginus'], ['seginus', 'rho_boo'], ['rho_boo', 'arcturus'],
+      // Scorpius
+      ['acrab', 'dschubba'], ['pi_sco', 'dschubba'], ['dschubba', 'sigma_sco'],
+      ['sigma_sco', 'antares'], ['antares', 'larawag'], ['larawag', 'sargas'], ['sargas', 'shaula'],
+      // Sagittarius (Teapot)
+      ['alnasl', 'kaus_med'], ['kaus_med', 'kaus_bor'], ['kaus_bor', 'phi_sgr'],
+      ['phi_sgr', 'nunki'], ['nunki', 'tau_sgr'], ['tau_sgr', 'ascella'],
+      ['ascella', 'kaus_aus'], ['kaus_aus', 'alnasl'], ['kaus_med', 'kaus_aus'], ['phi_sgr', 'kaus_aus'],
       // Summer Triangle (subtle)
       ['vega', 'deneb'], ['deneb', 'altair'], ['altair', 'vega']
+    ];
+
+    const AR_CONSTELLATION_LABELS = [
+      { name: 'ORION', stars: ['betelgeuse', 'bellatrix', 'rigel', 'saiph'] },
+      { name: 'URSA MAJOR', stars: ['dubhe', 'merak', 'phecda', 'megrez', 'alioth', 'mizar', 'alkaid'] },
+      { name: 'URSA MINOR', stars: ['polaris', 'kochab', 'pherkad', 'zeta_umi'] },
+      { name: 'CASSIOPEIA', stars: ['caph', 'schedar', 'navi', 'ruchbah', 'segin'] },
+      { name: 'CEPHEUS', stars: ['alderamin', 'alfirk', 'errai', 'zeta_cep', 'iota_cep'] },
+      { name: 'CYGNUS', stars: ['deneb', 'sadr', 'albireo', 'delta_cyg', 'gienah_cyg'] },
+      { name: 'AURIGA', stars: ['capella', 'menkalinan', 'mahasim', 'elnath', 'hassaleh'] },
+      { name: 'PERSEUS', stars: ['mirfak', 'algol', 'delta_per', 'eps_per', 'zeta_per'] },
+      { name: 'TAURUS', stars: ['aldebaran', 'ain', 'theta_tau', 'elnath'] },
+      { name: 'GEMINI', stars: ['castor', 'pollux', 'mebsuta', 'wasat', 'alhena'] },
+      { name: 'ANDROMEDA', stars: ['alpheratz', 'mirach', 'almach'] },
+      { name: 'PEGASUS', stars: ['markab', 'scheat', 'algenib', 'alpheratz'] },
+      { name: 'LEO', stars: ['regulus', 'algieba', 'zosma', 'denebola', 'chertan'] },
+      { name: 'CANIS MAJOR', stars: ['sirius', 'wezen', 'adhara', 'mirzam'] },
+      { name: 'CANIS MINOR', stars: ['procyon', 'gomeisa'] },
+      { name: 'LYRA', stars: ['vega', 'sulafat', 'sheliak', 'zeta_lyr'] },
+      { name: 'AQUILA', stars: ['altair', 'tarazed', 'delta_aql', 'theta_aql'] },
+      { name: 'BOÖTES', stars: ['arcturus', 'izar', 'nekkar', 'seginus'] },
+      { name: 'SCORPIUS', stars: ['antares', 'dschubba', 'larawag', 'sargas', 'shaula'] },
+      { name: 'SAGITTARIUS', stars: ['kaus_aus', 'kaus_med', 'kaus_bor', 'nunki', 'ascella'] }
     ];
 
     const AR_STAR_MAP = new Map(AR_STARS.map(s => [s.id, s]));
@@ -3368,6 +3537,28 @@
           }
           ctx.stroke();
 
+          // Constellation name labels (subtle, Stellarium-style)
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '600 9px "JetBrains Mono", monospace';
+          for (const cLabel of AR_CONSTELLATION_LABELS) {
+            let sumX = 0, sumY = 0, count = 0, above = 0;
+            for (const sid of cLabel.stars) {
+              const p = projectedStars.get(sid);
+              if (!p) continue;
+              sumX += p.x;
+              sumY += p.y;
+              count++;
+              if (p.alt >= 0) above++;
+            }
+            if (!count) continue;
+            const lx = sumX / count;
+            const ly = sumY / count;
+            if (lx < -40 || lx > w + 40 || ly < -20 || ly > h + 20) continue;
+            ctx.fillStyle = above > 0 ? 'rgba(148, 163, 184, 0.48)' : 'rgba(148, 163, 184, 0.20)';
+            ctx.fillText(cLabel.name, lx, ly);
+          }
+
           // Render stars
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
@@ -3379,7 +3570,7 @@
             ctx.fillStyle = ps.star.id === 'polaris' ? `rgba(253, 224, 71, ${alpha})` : `rgba(241, 245, 249, ${alpha})`;
             ctx.arc(ps.x, ps.y, r, 0, Math.PI * 2);
             ctx.fill();
-            if (ps.star.mag <= 2.3 || ps.star.id === 'polaris') {
+            if (ps.star.mag <= 2.05 || ps.star.id === 'polaris') {
               ctx.fillStyle = ps.star.id === 'polaris' ? `rgba(253, 224, 71, ${alpha * 0.95})` : `rgba(203, 213, 225, ${alpha * 0.78})`;
               ctx.font = '500 10px Inter, sans-serif';
               ctx.fillText(ps.star.name, ps.x + r + 4, ps.y);
