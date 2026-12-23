@@ -57,8 +57,8 @@
         rgba(15, 23, 42, 0.35) 12px
       );
     }
-    /* Red Night Vision filter mode */
-    body.night-vision {
+    /* Red Night Vision filter mode (on html root so position:fixed overlays stay viewport-pinned) */
+    html.night-vision {
       filter: sepia(100%) hue-rotate(-52deg) saturate(380%) brightness(0.68) contrast(1.08);
     }
     .no-scrollbar::-webkit-scrollbar {
@@ -263,6 +263,13 @@
           </svg>
           <span>Target Search</span>
         </button>
+        <button id="btnOpenSkyAr" type="button" title="Open AR Sky Finder with manual compass offset" class="inline-flex items-center gap-2 rounded-2xl border border-emerald-700/60 bg-[#10141d] px-4 py-2.5 text-xs font-semibold text-emerald-300 shadow-lg ring-1 ring-emerald-500/20 transition hover:bg-emerald-950/50 active:scale-[0.98] sm:text-sm">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          </svg>
+          <span>Sky AR</span>
+        </button>
       </div>
     </main>
 
@@ -344,9 +351,18 @@
           </div>
           <h2 id="modalTitle" class="text-xl font-bold text-white sm:text-2xl">Target Name</h2>
         </div>
-        <button id="modalClose" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-slate-300 transition hover:bg-slate-700 hover:text-white">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+        <div class="flex shrink-0 items-center gap-2">
+          <button id="btnModalArFind" type="button" title="Find this target in Sky AR" class="inline-flex h-8 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-950/60 px-3 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-900/60 active:scale-[0.97]">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+            <span>AR Find</span>
+          </button>
+          <button id="modalClose" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-slate-300 transition hover:bg-slate-700 hover:text-white">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
       </div>
 
       <!-- Full-Width Real DSS2 Sky Survey FOV Preview -->
@@ -494,6 +510,117 @@
     </div>
   </div>
 
+  <!-- ===================== AR SKY FINDER OVERLAY ===================== -->
+  <div id="skyArModal" class="fixed inset-0 z-50 hidden flex-col bg-[#04070d] text-white" role="dialog" aria-modal="true" aria-label="AR Sky Finder">
+    <!-- Live Camera Backdrop + Star Canvas -->
+    <div class="relative flex-1 overflow-hidden">
+      <video id="skyArVideo" playsinline autoplay muted class="pointer-events-none absolute inset-0 hidden h-full w-full object-cover opacity-80"></video>
+      <canvas id="skyArCanvas" class="absolute inset-0 block h-full w-full touch-none select-none cursor-grab active:cursor-grabbing"></canvas>
+
+      <!-- Top HUD Overlay -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 bg-gradient-to-b from-[#04070d]/90 via-[#04070d]/55 to-transparent p-3 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Aim Readout -->
+          <div class="pointer-events-auto flex items-center gap-2 rounded-xl border border-slate-700/70 bg-[#0b1019]/85 px-2.5 py-1.5 backdrop-blur-md">
+            <span id="skyArModeDot" class="inline-block h-2 w-2 rounded-full bg-amber-400"></span>
+            <span id="skyArReadout" class="font-mono text-xs font-semibold text-white">180° S · Alt 35°</span>
+          </div>
+
+          <!-- Top Right Controls -->
+          <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
+            <button id="btnArNightVision" type="button" title="Toggle Red Night Vision" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-900/70 bg-rose-950/75 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 backdrop-blur-md transition hover:bg-rose-900/70 active:scale-[0.97]">
+              <span class="inline-block h-2 w-2 rounded-full bg-rose-500"></span>
+              <span>Night Vision</span>
+            </button>
+            <button id="btnArCamera" type="button" class="rounded-xl border border-slate-700/80 bg-[#0b1019]/85 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md transition hover:bg-slate-800 active:scale-[0.97]">
+              Camera
+            </button>
+            <button id="btnArSensors" type="button" class="rounded-xl border border-slate-700/80 bg-[#0b1019]/85 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md transition hover:bg-slate-800 active:scale-[0.97]">
+              Sensors
+            </button>
+            <button id="btnArMountMode" type="button" title="Toggle phone orientation: Normal (rear camera) or Flat (against telescope, top edge up)" class="rounded-xl border border-slate-700/80 bg-[#0b1019]/85 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md transition hover:bg-slate-800 active:scale-[0.97]">
+              Normal
+            </button>
+            <button id="btnArReticleOrient" type="button" title="Toggle 135mm frame Landscape / Portrait" class="rounded-xl border border-slate-700/80 bg-[#0b1019]/85 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-sky-300 backdrop-blur-md transition hover:bg-slate-800 active:scale-[0.97]">
+              3:2
+            </button>
+            <button id="btnArClose" type="button" aria-label="Close Sky AR" class="flex h-8 w-8 items-center justify-center rounded-full border border-slate-700/80 bg-[#0b1019]/85 text-slate-200 backdrop-blur-md transition hover:bg-slate-800 hover:text-white">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Guide Target & Time Row -->
+        <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
+          <select id="skyArTargetSelect" aria-label="Guide target" class="max-w-[56vw] rounded-xl border border-emerald-700/60 bg-[#0b1019]/90 px-2.5 py-1.5 text-xs font-medium text-emerald-200 backdrop-blur-md focus:border-emerald-400 focus:outline-none sm:max-w-xs">
+            <option value="">No guide target</option>
+          </select>
+          <div class="flex items-center gap-1 rounded-xl border border-slate-700/70 bg-[#0b1019]/85 p-0.5 backdrop-blur-md">
+            <button type="button" data-ar-time="now" class="ar-time-btn rounded-lg bg-sky-500/25 px-2 py-1 text-[10px] font-semibold text-sky-200">Now</button>
+            <button type="button" data-ar-time="21" class="ar-time-btn rounded-lg px-2 py-1 text-[10px] font-medium text-slate-400 hover:text-white">9p</button>
+            <button type="button" data-ar-time="23" class="ar-time-btn rounded-lg px-2 py-1 text-[10px] font-medium text-slate-400 hover:text-white">11p</button>
+            <button type="button" data-ar-time="25" class="ar-time-btn rounded-lg px-2 py-1 text-[10px] font-medium text-slate-400 hover:text-white">1a</button>
+            <button type="button" data-ar-time="27" class="ar-time-btn rounded-lg px-2 py-1 text-[10px] font-medium text-slate-400 hover:text-white">3a</button>
+          </div>
+          <span id="skyArStatusMsg" class="hidden rounded-full border border-amber-500/35 bg-amber-950/75 px-2.5 py-0.5 text-[10px] font-medium text-amber-200 backdrop-blur-md"></span>
+        </div>
+      </div>
+
+      <!-- Zoom Controls (Right Side) -->
+      <div class="absolute right-3 bottom-4 z-10 flex flex-col gap-1.5 sm:right-4">
+        <button id="btnArZoomIn" type="button" aria-label="Zoom in" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-[#0b1019]/85 text-base font-bold text-slate-200 backdrop-blur-md transition hover:bg-slate-800">+</button>
+        <button id="btnArZoomOut" type="button" aria-label="Zoom out" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-[#0b1019]/85 text-base font-bold text-slate-200 backdrop-blur-md transition hover:bg-slate-800">−</button>
+      </div>
+    </div>
+
+    <!-- Bottom Manual Rotation / Calibration Panel -->
+    <div class="shrink-0 border-t border-slate-800/90 bg-[#0b1019]/95 px-3 py-2.5 backdrop-blur-md sm:px-5 sm:py-3">
+      <div class="mx-auto max-w-2xl space-y-2">
+        <!-- Offset Readout + Quick Toggle -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Compass Offset</span>
+            <span id="skyArOffsetValue" class="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-xs font-semibold text-amber-300">0°</span>
+            <span id="skyArTimeLabel" class="hidden font-mono text-[10px] text-slate-500 sm:inline">Live · Granby MT</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnArOffsetReset" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1 text-[10px] font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white">
+              Reset 0°
+            </button>
+            <button id="btnArCalToggle" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1 text-[10px] font-semibold text-sky-300 transition hover:bg-slate-700">
+              Hide
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Calibration Controls -->
+        <div id="skyArCalControls" class="space-y-2">
+          <!-- Nudge buttons + manual rotation slider -->
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-az-nudge="-5" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-[0.95]">−5°</button>
+            <button type="button" data-az-nudge="-1" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-[0.95]">−1°</button>
+            <input id="skyArOffsetSlider" type="range" min="-180" max="180" step="1" value="0" aria-label="Manual compass azimuth offset"
+              class="h-2 flex-1 cursor-pointer appearance-none rounded-full bg-slate-700 accent-amber-400" />
+            <button type="button" data-az-nudge="1" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-[0.95]">+1°</button>
+            <button type="button" data-az-nudge="5" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-[0.95]">+5°</button>
+          </div>
+
+          <!-- One-tap align crosshair to a known object -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <span class="shrink-0 text-[10px] font-medium text-slate-500">Align to:</span>
+            <button type="button" data-ar-align="polaris" class="shrink-0 rounded-lg border border-slate-700/80 bg-slate-800/70 px-2 py-1 text-[10px] font-semibold text-slate-200 hover:border-amber-500/50 hover:text-amber-200">Polaris</button>
+            <button type="button" data-ar-align="moon" class="shrink-0 rounded-lg border border-slate-700/80 bg-slate-800/70 px-2 py-1 text-[10px] font-semibold text-slate-200 hover:border-amber-500/50 hover:text-amber-200">Moon</button>
+            <button type="button" data-ar-align="sirius" class="shrink-0 rounded-lg border border-slate-700/80 bg-slate-800/70 px-2 py-1 text-[10px] font-semibold text-slate-200 hover:border-amber-500/50 hover:text-amber-200">Sirius</button>
+            <button type="button" data-ar-align="betelgeuse" class="shrink-0 rounded-lg border border-slate-700/80 bg-slate-800/70 px-2 py-1 text-[10px] font-semibold text-slate-200 hover:border-amber-500/50 hover:text-amber-200">Betelgeuse</button>
+            <button type="button" data-ar-align="capella" class="shrink-0 rounded-lg border border-slate-700/80 bg-slate-800/70 px-2 py-1 text-[10px] font-semibold text-slate-200 hover:border-amber-500/50 hover:text-amber-200">Capella</button>
+            <button type="button" data-ar-align="vega" class="shrink-0 rounded-lg border border-slate-700/80 bg-slate-800/70 px-2 py-1 text-[10px] font-semibold text-slate-200 hover:border-amber-500/50 hover:text-amber-200">Vega</button>
+            <button type="button" id="btnArAlignTarget" class="hidden shrink-0 rounded-lg border border-emerald-600/60 bg-emerald-950/60 px-2 py-1 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-900/60">Target</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== INSTALL & OFFLINE PWA MODAL ===================== -->
   <div id="installModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
     <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-slate-700/80 bg-[#10141d] p-5 shadow-2xl sm:rounded-3xl">
@@ -568,7 +695,7 @@
     const TARGETS = [
       {
         id: 'orion_belt', name: "Orion's Belt & Barnard", catalog: 'IC 434 / M42', type: 'Emission / Dark Nebula',
-        category: 'filler', ra: 5.59, dec: -2.0, size: '6.0° × 4.5°', distance: '~1,344 ly', constellation: 'Orion',
+        category: 'filler', ra: 5.61, dec: -2.6, size: '6.0° × 4.5°', distance: '~1,344 ly', constellation: 'Orion',
         framing: 'Portrait or diagonal captures M42, Flame, Horsehead, and the curving arc of Barnard’s Loop.',
         desc: 'One of the richest wide-field regions in the night sky, combining bright H-alpha emission with dense dark dust lanes.',
         fact: 'Orion’s Belt stars (Alnitak, Alnilam, Mintaka) appear side-by-side from Earth, though Alnilam is actually nearly twice as far away.',
@@ -582,7 +709,7 @@
       {
         id: 'rosette', name: 'Rosette Nebula', catalog: 'NGC 2237 / 2244', type: 'Emission Nebula',
         category: 'filler', ra: 6.53, dec: 4.95, size: '1.3° × 1.3°', distance: '~5,200 ly', constellation: 'Monoceros',
-        framing: 'Center NGC 2244 with the Cone Nebula region just to the north in a wide 135mm frame.',
+        framing: 'Center NGC 2244 for a clean wide-field portrait, or rotate to Portrait and shift north to pair it with the Cone Nebula 5.4° NNE.',
         desc: 'A glowing rose-shaped H II region sculpted by strong stellar winds from the young open cluster at its core.',
         fact: 'The Rosette Nebula holds enough gas and dust to form roughly 10,000 suns.',
         hop: 'Find Betelgeuse and Procyon; hop halfway between them and look slightly south for a faint circle of stars.',
@@ -612,12 +739,12 @@
         framing: 'Place Menkib near the bottom-center so the long glowing arc stretches diagonally across the sensor.',
         desc: 'An elongated H-alpha emission ribbon energized by the hot blue supergiant Xi Persei (Menkib).',
         fact: 'Despite stretching nearly 100 light-years across, its low surface brightness makes it elusive to the naked eye.',
-        hop: 'Start at the Pleiades (M45) and hop north toward Menkib in Perseus; the nebula sits just north of Menkib.',
+        hop: 'Start at the Pleiades (M45) and hop north past Zeta Persei / Atik to Menkib; the nebula sits less than 1° north-northeast of Menkib.',
         diagram: {
-          stars: [{ x: 120, y: 125, r: 3.8, l: 'Pleiades' }, { x: 165, y: 80, r: 3.5, l: 'Menkib' }, { x: 115, y: 45, r: 3.2, l: 'Atik' }],
+          stars: [{ x: 118, y: 132, r: 3.8, l: 'Pleiades' }, { x: 148, y: 102, r: 3.2, l: 'ζ Per / Atik' }, { x: 165, y: 72, r: 3.5, l: 'Menkib' }],
           lines: [[1, 2]],
-          hop: [0, 165, 80],
-          target: { x: 155, y: 68, w: 88, h: 58 }
+          hop: [0, 165, 72],
+          target: { x: 160, y: 58, w: 88, h: 58 }
         }
       },
       {
@@ -626,7 +753,7 @@
         framing: 'Landscape framing places both the Heart and Soul nebulae side-by-side with Double Cluster nearby.',
         desc: 'A colossal twin emission complex in the Perseus spiral arm of the Milky Way, rich in ionized hydrogen.',
         fact: 'Together, the Heart and Soul span over 300 light-years of glowing gas and active star nurseries.',
-        hop: 'Follow the eastern leg of Cassiopeia’s “W” (Segin) east-southeast toward the Double Cluster; Heart & Soul lie just east.',
+        hop: 'Hop ~6° east-southeast from Segin (the eastern tip of Cassiopeia’s “W”), or ~4.5° north-northeast of the Double Cluster.',
         diagram: {
           stars: [{ x: 65, y: 55, r: 3.2, l: 'Caph' }, { x: 95, y: 90, r: 3.4, l: 'Schedar' }, { x: 125, y: 68, r: 3.6, l: 'Navi' }, { x: 155, y: 98, r: 3.2, l: 'Ruchbah' }, { x: 185, y: 65, r: 3.2, l: 'Segin' }],
           lines: [[0, 1], [1, 2], [2, 3], [3, 4]],
@@ -710,9 +837,9 @@
         framing: 'Fits the entire 3° supernova loop—Western Veil, Pickering’s Triangle, and Eastern Veil—comfortably at 135mm.',
         desc: 'A delicate, glowing lacework of ionized hydrogen and oxygen left behind by a massive star that exploded ~20,000 years ago.',
         fact: 'The expanding shockwave of the Veil Nebula is still racing outward at roughly 100 miles per second.',
-        hop: 'Start at Gienah (the eastern wingtip of Cygnus) and drop 3° south.',
+        hop: 'Start at Aljanah (ε Cyg, formerly Gienah Cygni — eastern wingtip of Cygnus) and drop 3.3° south.',
         diagram: {
-          stars: [{ x: 150, y: 45, r: 3.5, l: 'Sadr' }, { x: 110, y: 80, r: 3.6, l: 'Gienah' }, { x: 120, y: 118, r: 2.5, l: 'Veil' }],
+          stars: [{ x: 150, y: 45, r: 3.5, l: 'Sadr' }, { x: 110, y: 80, r: 3.6, l: 'Aljanah' }, { x: 120, y: 118, r: 2.5, l: 'Veil' }],
           lines: [[0, 1]],
           hop: [1, 120, 118],
           target: { x: 120, y: 118, w: 84, h: 56 }
@@ -726,7 +853,7 @@
         fact: 'Sadr (Gamma Cygni) is a massive yellow supergiant shining roughly 33,000 times brighter than our Sun.',
         hop: 'Aim straight at the center star of the Northern Cross (Cygnus).',
         diagram: {
-          stars: [{ x: 150, y: 40, r: 4, l: 'Deneb' }, { x: 150, y: 82, r: 4.2, l: 'Sadr' }, { x: 150, y: 132, r: 3.2, l: 'Albireo' }, { x: 95, y: 82, r: 3.2, l: 'Gienah' }, { x: 205, y: 82, r: 3.2, l: 'Fawaris' }],
+          stars: [{ x: 150, y: 40, r: 4, l: 'Deneb' }, { x: 150, y: 82, r: 4.2, l: 'Sadr' }, { x: 150, y: 132, r: 3.2, l: 'Albireo' }, { x: 95, y: 82, r: 3.2, l: 'Aljanah' }, { x: 205, y: 82, r: 3.2, l: 'Fawaris' }],
           lines: [[0, 1], [1, 2], [3, 1], [1, 4]],
           target: { x: 150, y: 82, w: 86, h: 56 }
         }
@@ -775,7 +902,7 @@
       },
       {
         id: 'm81_m82', name: "Bode's & Cigar (M81/M82)", catalog: 'M81 / M82', type: 'Galaxy Pair',
-        category: 'gem', ra: 9.93, dec: 69.07, size: "27' × 14'", distance: '~12 Mly', constellation: 'Ursa Major',
+        category: 'gem', ra: 9.93, dec: 69.07, size: "~55' × 30' (pair)", distance: '~12 Mly', constellation: 'Ursa Major',
         framing: 'Centers the classic spiral + starburst pair in a wide northern starfield rich with faint IFN dust.',
         desc: 'Two starkly different galaxies locked in a gravitational dance: the grand spiral M81 and edge-on starburst M82.',
         fact: 'Deep exposures at 135mm can reveal the ghostly Integrated Flux Nebula (IFN) drifting in front of M81 and M82.',
@@ -804,15 +931,15 @@
       {
         id: 'leo_triplet', name: 'Leo Triplet', catalog: 'M65 / M66 / NGC 3628', type: 'Galaxy Group',
         category: 'gem', ra: 11.33, dec: 13.0, size: "45' × 35'", distance: '~35 Mly', constellation: 'Leo',
-        framing: 'A crisp wide-field trio sitting just south of bright Leo anchor stars Chertan and Denebola.',
+        framing: 'A crisp wide-field trio sitting just south of bright Leo anchor star Chertan.',
         desc: 'Three interacting spiral galaxies—including the famous edge-on Hamburger Galaxy (NGC 3628).',
         fact: 'Gravitational tugs between the three galaxies have pulled out a massive 300,000-light-year tidal tail from NGC 3628.',
-        hop: 'Locate Chertan and Denebola at the hindquarters of Leo; hop halfway between them and drop slightly south.',
+        hop: 'Locate Chertan at the hindquarters of Leo and drop ~2.8° south-southeast (roughly halfway toward Iota Leonis).',
         diagram: {
-          stars: [{ x: 105, y: 60, r: 3.6, l: 'Chertan' }, { x: 195, y: 88, r: 3.8, l: 'Denebola' }, { x: 142, y: 105, r: 2.6, l: 'Triplet' }],
+          stars: [{ x: 105, y: 58, r: 3.6, l: 'Chertan' }, { x: 210, y: 74, r: 3.8, l: 'Denebola' }, { x: 124, y: 104, r: 2.6, l: 'Triplet' }],
           lines: [[0, 1]],
-          hop: [0, 142, 105],
-          target: { x: 142, y: 105, w: 72, h: 48 }
+          hop: [0, 124, 104],
+          target: { x: 124, y: 104, w: 72, h: 48 }
         }
       },
       // --- Winter / Early Spring Pack ---
@@ -822,12 +949,12 @@
         framing: 'Center IC 2177 diagonally to capture the glowing wings and the small bright reflection "head" (NGC 2327).',
         desc: 'A sweeping wing-shaped H II region straddling the border of Monoceros and Canis Major.',
         fact: 'Its reddish wings are lit by massive young blue-white stars embedded in the central dust ridge.',
-        hop: 'Look about 8° northeast of Sirius, just north of the star Gamma Canis Majoris.',
+        hop: 'Look ~7.7° northeast of Sirius, or ~5° straight north of Muliphein (γ CMa).',
         diagram: {
-          stars: [{ x: 110, y: 120, r: 4.8, l: 'Sirius' }, { x: 185, y: 78, r: 3.0, l: 'IC 2177' }, { x: 165, y: 125, r: 3.2, l: 'γ CMa' }],
+          stars: [{ x: 110, y: 120, r: 4.8, l: 'Sirius' }, { x: 175, y: 72, r: 3.0, l: 'IC 2177' }, { x: 172, y: 120, r: 3.2, l: 'γ CMa' }],
           lines: [[0, 2]],
-          hop: [0, 185, 78],
-          target: { x: 185, y: 78, w: 84, h: 56 }
+          hop: [0, 175, 72],
+          target: { x: 175, y: 72, w: 84, h: 56 }
         }
       },
       {
@@ -836,7 +963,7 @@
         framing: 'Place Rigel near the left edge so the faint blue Witch Head profile sits cleanly across the frame.',
         desc: 'A ghostly blue reflection nebula illuminated by the brilliant supergiant star Rigel just outside the frame.',
         fact: 'Tiny dust grains in IC 2118 scatter blue light far more efficiently than red, giving the nebula its eerie hue.',
-        hop: 'Find Rigel (Orion’s bright blue-white foot) and frame 2.5° west-northwest.',
+        hop: 'Find Rigel (Orion’s bright blue-white foot) and frame ~3.3° west-northwest.',
         diagram: {
           stars: [{ x: 195, y: 95, r: 4.6, l: 'Rigel' }, { x: 125, y: 72, r: 2.6, l: 'IC 2118' }],
           lines: [],
@@ -850,12 +977,12 @@
         framing: 'Pair NGC 2264 with Hubble’s Variable Nebula and the surrounding Monoceros dark dust lanes.',
         desc: 'A vibrant star-forming cluster wrapped in glowing red hydrogen gas, blue reflection dust, and the dark Cone pillar.',
         fact: 'Over 600 young stars are embedded inside this single glowing nursery.',
-        hop: 'From Betelgeuse, hop east toward Alhena (Gemini); NGC 2264 sits slightly south-southeast of the midpoint.',
+        hop: 'Locate Alhena at the foot of Gemini and drop ~6.5° almost straight south (east-northeast of Betelgeuse).',
         diagram: {
-          stars: [{ x: 80, y: 95, r: 4.5, l: 'Betelgeuse' }, { x: 215, y: 55, r: 3.6, l: 'Alhena' }, { x: 170, y: 95, r: 2.8, l: 'NGC 2264' }],
+          stars: [{ x: 80, y: 105, r: 4.5, l: 'Betelgeuse' }, { x: 188, y: 46, r: 3.6, l: 'Alhena' }, { x: 194, y: 100, r: 2.8, l: 'NGC 2264' }],
           lines: [],
-          hop: [0, 170, 95],
-          target: { x: 170, y: 95, w: 78, h: 52 }
+          hop: [1, 194, 100],
+          target: { x: 194, y: 100, w: 78, h: 52 }
         }
       },
       {
@@ -864,27 +991,27 @@
         framing: 'Landscape orientation easily captures both the Jellyfish (IC 443) and Monkey Head (NGC 2174) in one shot.',
         desc: 'A fantastic wide-field pairing of a shell-like supernova remnant and a puffy H-alpha emission nebula.',
         fact: 'IC 443 is a supernova remnant whose shockwave is actively slamming into a dense molecular cloud.',
-        hop: 'Aim directly at Tejat and Propus at the foot of Gemini; the Jellyfish hugs Propus.',
+        hop: 'Aim directly at Propus and Tejat at the foot of Gemini; the Jellyfish hugs Propus just ~0.5° toward Tejat.',
         diagram: {
-          stars: [{ x: 135, y: 78, r: 3.4, l: 'Propus' }, { x: 195, y: 72, r: 3.6, l: 'Tejat' }, { x: 120, y: 98, r: 2.6, l: 'IC 443' }],
+          stars: [{ x: 122, y: 78, r: 3.4, l: 'Propus' }, { x: 204, y: 76, r: 3.6, l: 'Tejat' }, { x: 146, y: 80, r: 2.6, l: 'IC 443' }],
           lines: [[0, 1]],
-          hop: [0, 120, 98],
-          target: { x: 120, y: 98, w: 84, h: 56 }
+          hop: [0, 146, 80],
+          target: { x: 146, y: 86, w: 84, h: 56 }
         }
       },
       // --- Spring Galaxies & Dark Skies Pack ---
       {
         id: 'sombrero', name: 'Sombrero Galaxy (M104)', catalog: 'M104 / NGC 4594', type: 'Spiral Galaxy',
         category: 'gem', ra: 12.67, dec: -11.6, size: "9' × 4'", distance: '~29 Mly', constellation: 'Virgo',
-        framing: 'A crisp, floating jewel framed nicely with the bright starfield east of Corvus.',
+        framing: 'A crisp, floating jewel framed nicely with the bright starfield north-northeast of Corvus.',
         desc: 'An almost edge-on galaxy famed for its bright glowing bulge and sharply defined dark dust lane.',
         fact: 'M104 hosts nearly 2,000 globular clusters—roughly ten times as many as the Milky Way.',
-        hop: 'Follow the line from the eastern side of Corvus (Gienah to Algorab) north-northeast about 5°.',
+        hop: 'Follow the eastern edge of Corvus (Kraz through Algorab) north-northeast about 5.5° to M104.',
         diagram: {
-          stars: [{ x: 110, y: 120, r: 3.4, l: 'Algorab' }, { x: 190, y: 115, r: 3.5, l: 'Spica' }, { x: 138, y: 70, r: 2.5, l: 'M104' }],
-          lines: [],
-          hop: [0, 138, 70],
-          target: { x: 138, y: 70, w: 72, h: 48 }
+          stars: [{ x: 118, y: 136, r: 3.3, l: 'Kraz' }, { x: 112, y: 98, r: 3.5, l: 'Algorab' }, { x: 205, y: 90, r: 4.0, l: 'Spica' }, { x: 136, y: 54, r: 2.5, l: 'M104' }],
+          lines: [[0, 1]],
+          hop: [1, 136, 54],
+          target: { x: 136, y: 54, w: 72, h: 48 }
         }
       },
       {
@@ -893,17 +1020,17 @@
         framing: 'Center NGC 4565 with the sparkling Coma Star Cluster (Melotte 111) nearby in wide-field context.',
         desc: 'One of the thinnest, most graceful edge-on spiral galaxies visible from Earth.',
         fact: 'Its central dust lane bisects the glowing core so cleanly it looks like a glowing cosmic needle.',
-        hop: 'Locate Gamma Comae Berenices and hop just 1.5° east-southeast.',
+        hop: 'Locate Gamma Comae Berenices and hop ~3° southeast.',
         diagram: {
-          stars: [{ x: 125, y: 78, r: 3.4, l: 'γ Com' }, { x: 175, y: 90, r: 2.4, l: 'NGC 4565' }],
+          stars: [{ x: 120, y: 68, r: 3.4, l: 'γ Com' }, { x: 175, y: 102, r: 2.4, l: 'NGC 4565' }],
           lines: [],
-          hop: [0, 175, 90],
-          target: { x: 175, y: 90, w: 72, h: 48 }
+          hop: [0, 175, 102],
+          target: { x: 175, y: 102, w: 72, h: 48 }
         }
       },
       {
         id: 'whale_hockey', name: 'Whale & Hockey Stick', catalog: 'NGC 4631 / 4656', type: 'Galaxy Pair',
-        category: 'gem', ra: 12.71, dec: 32.5, size: "15' × 3'", distance: '~25 Mly', constellation: 'Canes Venatici',
+        category: 'gem', ra: 12.71, dec: 32.5, size: "~40' × 20' (pair)", distance: '~25 Mly', constellation: 'Canes Venatici',
         framing: 'Captures both interacting galaxies side-by-side inside a quiet Canes Venatici starfield.',
         desc: 'Two distorted, edge-on galaxies visibly warped by their close gravitational encounter.',
         fact: 'NGC 4631 (the Whale) is accompanied by a tiny elliptical galaxy (NGC 4627) sitting right above its back like a spout.',
@@ -917,11 +1044,11 @@
       },
       {
         id: 'owl_surfboard', name: 'Owl & Surfboard', catalog: 'M97 / M108', type: 'Planetary / Galaxy',
-        category: 'gem', ra: 11.25, dec: 55.0, size: "10' × 8'", distance: '~2,030 ly', constellation: 'Ursa Major',
+        category: 'gem', ra: 11.25, dec: 55.0, size: "~55' × 15' (pair)", distance: '~2,030 ly', constellation: 'Ursa Major',
         framing: 'A fun odd-couple framing right next to Merak in the bowl of the Big Dipper.',
         desc: 'Pairs the round glowing Owl Planetary Nebula (M97) with the mottled edge-on Surfboard Galaxy (M108).',
         fact: 'Although they appear less than a degree apart, M108 is actually 22,000 times farther away than the Owl Nebula.',
-        hop: 'Find Merak (bottom-right star of the Big Dipper’s bowl) and hop 2.5° southeast toward Phecda.',
+        hop: 'Find Merak (bottom-right star of the Big Dipper’s bowl) and hop 2.3° southeast toward Phecda.',
         diagram: {
           stars: [{ x: 105, y: 82, r: 3.8, l: 'Merak' }, { x: 205, y: 98, r: 3.5, l: 'Phecda' }, { x: 138, y: 90, r: 2.6, l: 'M97/M108' }],
           lines: [[0, 1]],
@@ -950,7 +1077,7 @@
         framing: 'Center IC 1396 with the glowing red Garnet Star (Mu Cephei) right on the northern edge.',
         desc: 'A huge circular emission nebula laced with dark wind-blown globules, including the famous Elephant’s Trunk.',
         fact: 'The nearby Garnet Star is one of the largest and reddest stars visible to the naked eye.',
-        hop: 'Aim slightly south-southwest of Alderamin in Cepheus toward the deep-red Garnet Star.',
+        hop: 'Hop ~5.7° south-southeast of Alderamin in Cepheus past the deep-red Garnet Star.',
         diagram: {
           stars: [{ x: 110, y: 60, r: 3.6, l: 'Alderamin' }, { x: 180, y: 78, r: 3.8, l: 'Garnet ★' }, { x: 162, y: 105, r: 2.6, l: 'IC 1396' }],
           lines: [],
@@ -1004,15 +1131,15 @@
       {
         id: 'pacman', name: 'Pacman Nebula', catalog: 'NGC 281', type: 'Emission Nebula',
         category: 'filler', ra: 0.88, dec: 56.6, size: "35' × 30'", distance: '~9,200 ly', constellation: 'Cassiopeia',
-        framing: 'Fits cleanly just below Schedar in Cassiopeia with rich Milky Way open clusters around it.',
+        framing: 'Fits cleanly right next to Schedar in Cassiopeia with rich Milky Way open clusters around it.',
         desc: 'A bright, crisp emission nebula whose dark dust wedge gives it an unmistakable retro video-game profile.',
         fact: 'Its core contains IC 1590, a young open cluster whose hottest star is a multiple-star system.',
-        hop: 'Find Schedar in Cassiopeia’s “W” and drop just 1.5° east-southeast.',
+        hop: 'Find Schedar in Cassiopeia’s “W” and hop ~1.7° almost due east (toward Navi).',
         diagram: {
-          stars: [{ x: 120, y: 65, r: 3.8, l: 'Schedar' }, { x: 175, y: 85, r: 3.6, l: 'Navi' }, { x: 145, y: 95, r: 2.6, l: 'NGC 281' }],
+          stars: [{ x: 118, y: 82, r: 3.8, l: 'Schedar' }, { x: 190, y: 66, r: 3.6, l: 'Navi' }, { x: 152, y: 80, r: 2.6, l: 'NGC 281' }],
           lines: [[0, 1]],
-          hop: [0, 145, 95],
-          target: { x: 145, y: 95, w: 78, h: 52 }
+          hop: [0, 152, 80],
+          target: { x: 152, y: 80, w: 78, h: 52 }
         }
       },
       {
@@ -1340,20 +1467,73 @@
       return `${y}-${m}-${day}`;
     }
 
+    // High-accuracy low-precision Solar ephemeris (~0.01° / <1 min precision)
+    function getSunEclipticAndEq(dateObj) {
+      const rad = Math.PI / 180;
+      const jd = dateObj.getTime() / 86400000 + 2440587.5;
+      const d = jd - 2451545.0;
+      const g = ((357.529 + 0.98560028 * d) % 360 + 360) % 360;
+      const q = ((280.459 + 0.98564736 * d) % 360 + 360) % 360;
+      const lonDeg = ((q + 1.915 * Math.sin(g * rad) + 0.020 * Math.sin(2 * g * rad)) % 360 + 360) % 360;
+      const lon = lonDeg * rad;
+      const eps = (23.439 - 0.00000036 * d) * rad;
+      const raDeg = ((Math.atan2(Math.cos(eps) * Math.sin(lon), Math.cos(lon)) / rad) + 360) % 360;
+      const dec = Math.asin(Math.max(-1, Math.min(1, Math.sin(eps) * Math.sin(lon)))) / rad;
+      const eotDeg = ((q - raDeg + 540) % 360) - 180;
+      return { lonDeg, ra: raDeg / 15, dec, eotMin: eotDeg * 4 };
+    }
+
+    // Lunar ecliptic + equatorial coordinates (~0.3° accuracy including Evection, Variation & Annual Equation)
+    function getMoonEclipticAndEq(dateObj) {
+      const rad = Math.PI / 180;
+      const jd = dateObj.getTime() / 86400000 + 2440587.5;
+      const d = jd - 2451545.0;
+
+      const L = (218.316 + 13.176396 * d) % 360;
+      const M = (134.963 + 13.064993 * d) % 360;
+      const F = (93.272 + 13.229350 * d) % 360;
+      const D = (297.850 + 12.190749 * d) % 360;
+      const Ms = (357.529 + 0.985600 * d) % 360;
+
+      const lonDeg = ((
+        L
+        + 6.289 * Math.sin(M * rad)
+        + 1.274 * Math.sin((2 * D - M) * rad)
+        + 0.658 * Math.sin(2 * D * rad)
+        - 0.186 * Math.sin(Ms * rad)
+      ) % 360 + 360) % 360;
+      const latDeg = 5.128 * Math.sin(F * rad)
+        + 0.280 * Math.sin((M + F) * rad)
+        - 0.278 * Math.sin((M - F) * rad);
+
+      const lon = lonDeg * rad;
+      const latEcl = latDeg * rad;
+      const eps = (23.439 - 0.00000036 * d) * rad;
+
+      const sinDec = Math.sin(latEcl) * Math.cos(eps) + Math.cos(latEcl) * Math.sin(eps) * Math.sin(lon);
+      const dec = Math.asin(Math.max(-1, Math.min(1, sinDec))) / rad;
+
+      const y = Math.sin(lon) * Math.cos(eps) - Math.tan(latEcl) * Math.sin(eps);
+      const x = Math.cos(lon);
+      const raHours = (((Math.atan2(y, x) / rad) + 360) % 360) / 15;
+
+      return { ra: raHours, dec, lonDeg, latDeg };
+    }
+
     function getMoonPhaseInfo(date) {
-      // Accurate synodic cycle anchored to known New Moon (2025-01-29 12:36 UTC)
-      const knownNew = Date.UTC(2025, 0, 29, 12, 36, 0);
-      const synodic = 29.53058867;
-      const daysSince = (date.getTime() - knownNew) / 86400000;
-      const phase = ((daysSince % synodic) + synodic) % synodic / synodic; // 0..1
-      const illum = Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100);
+      // True Sun–Moon ecliptic elongation (<20 min phase accuracy vs USNO)
+      const sun = getSunEclipticAndEq(date);
+      const moon = getMoonEclipticAndEq(date);
+      const elong = ((moon.lonDeg - sun.lonDeg) % 360 + 360) % 360;
+      const phase = elong / 360; // 0 = New, 0.25 = 1st Qtr, 0.5 = Full, 0.75 = Last Qtr
+      const illum = Math.round(((1 - Math.cos(elong * Math.PI / 180)) / 2) * 100);
 
       let label = 'New';
       if (illum <= 3) label = 'New';
+      else if (illum >= 97) label = 'Full';
       else if (phase < 0.22) label = 'Wax Cres';
       else if (phase < 0.28) label = '1st Qtr';
-      else if (phase < 0.47) label = 'Wax Gib';
-      else if (illum >= 97) label = 'Full';
+      else if (phase < 0.50) label = 'Wax Gib';
       else if (phase < 0.72) label = 'Wan Gib';
       else if (phase < 0.78) label = 'Last Qtr';
       else label = 'Wan Cres';
@@ -1366,12 +1546,12 @@
       const r = size / 2 - 2;
       const cx = size / 2;
       const cy = size / 2;
-      if (illum <= 2) {
+      if (illum <= 3) {
         return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
           <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
         </svg>`;
       }
-      if (illum >= 98) {
+      if (illum >= 97) {
         return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
           <circle cx="${cx}" cy="${cy}" r="${r}" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
         </svg>`;
@@ -1391,37 +1571,33 @@
       </svg>`;
     }
 
-    // Solar depression math for accurate Sunset, Sunrise (-0.833°), and Astronomical Twilight (-18°) at Granby, CO (Mountain Time)
+    // Solar depression math for accurate Sunset, Sunrise (-0.833°), and Astronomical Twilight (-18°) at Granby, CO (DST-aware for Day D evening & Day D+1 morning)
     function getDarkWindow(siteDayUtc) {
       const y = siteDayUtc.getUTCFullYear();
       const m = siteDayUtc.getUTCMonth();
       const day = siteDayUtc.getUTCDate();
-      const doy = Math.floor((Date.UTC(y, m, day) - Date.UTC(y, 0, 0)) / 86400000);
       const rad = Math.PI / 180;
 
-      // Solar declination & equation of time (minutes)
-      const decl = -23.44 * Math.cos(rad * (360 / 365) * (doy + 10));
-      const b = rad * (360 / 365) * (doy - 81);
-      const eotMin = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+      // Evaluate evening (Day D) and next morning (Day D+1) separately for ±1 min equinox & DST accuracy
+      const eveSun = getSunEclipticAndEq(new Date(Date.UTC(y, m, day + 1, 1, 30, 0)));
+      const mornSun = getSunEclipticAndEq(new Date(Date.UTC(y, m, day + 1, 12, 30, 0)));
+      const eveTz = getSiteOffsetHours(Date.UTC(y, m, day, 19, 0, 0));
+      const mornTz = getSiteOffsetHours(Date.UTC(y, m, day + 1, 13, 0, 0));
 
-      // Granby, CO (America/Denver) UTC offset for this date (automatically handles MST -7 / MDT -6 regardless of viewer timezone)
-      const tzOffsetHours = getSiteOffsetHours(Date.UTC(y, m, day, 19, 0, 0));
-      const solarNoon = 12 + tzOffsetHours - (LON / 15) - (eotMin / 60);
+      const eveNoon = 12 + eveTz - (LON / 15) - (eveSun.eotMin / 60);
+      const mornNoon = 12 + mornTz - (LON / 15) - (mornSun.eotMin / 60);
 
-      function hourAngleForAlt(altDeg) {
-        const cosH = (Math.sin(altDeg * rad) - Math.sin(LAT * rad) * Math.sin(decl * rad)) /
-                     (Math.cos(LAT * rad) * Math.cos(decl * rad));
+      function hourAngleForAlt(altDeg, declDeg) {
+        const cosH = (Math.sin(altDeg * rad) - Math.sin(LAT * rad) * Math.sin(declDeg * rad)) /
+                     (Math.cos(LAT * rad) * Math.cos(declDeg * rad));
         const clamped = Math.max(-1, Math.min(1, cosH));
         return (Math.acos(clamped) / rad) / 15; // hours
       }
 
-      const haSun = hourAngleForAlt(-0.833);
-      const haAstro = hourAngleForAlt(-18);
-
-      const sunsetHours = ((solarNoon + haSun) % 24 + 24) % 24;
-      const sunriseHours = ((solarNoon - haSun) % 24 + 24) % 24;
-      const astroDuskHours = ((solarNoon + haAstro) % 24 + 24) % 24;
-      const astroDawnHours = ((solarNoon - haAstro) % 24 + 24) % 24;
+      const sunsetHours = ((eveNoon + hourAngleForAlt(-0.833, eveSun.dec)) % 24 + 24) % 24;
+      const astroDuskHours = ((eveNoon + hourAngleForAlt(-18, eveSun.dec)) % 24 + 24) % 24;
+      const astroDawnHours = ((mornNoon - hourAngleForAlt(-18, mornSun.dec)) % 24 + 24) % 24;
+      const sunriseHours = ((mornNoon - hourAngleForAlt(-0.833, mornSun.dec)) % 24 + 24) % 24;
 
       return {
         label: `${formatDecHours12h(astroDuskHours)}–${formatDecHours12h(astroDawnHours)}`,
@@ -1455,28 +1631,10 @@
       return { alt, az };
     }
 
-    // Low-precision lunar equatorial coordinates (~1° accuracy, ideal for nightly curves)
+    // Lunar equatorial coordinates (~0.3° accuracy, used by nightly curves & Sky AR)
     function getMoonRaDec(dateObj) {
-      const rad = Math.PI / 180;
-      const jd = dateObj.getTime() / 86400000 + 2440587.5;
-      const d = jd - 2451545.0;
-
-      const L = (218.316 + 13.176396 * d) % 360;
-      const M = (134.963 + 13.064993 * d) % 360;
-      const F = (93.272 + 13.229350 * d) % 360;
-
-      const lon = (L + 6.289 * Math.sin(M * rad)) * rad;
-      const latEcl = (5.128 * Math.sin(F * rad)) * rad;
-      const eps = (23.439 - 0.0000004 * d) * rad;
-
-      const sinDec = Math.sin(latEcl) * Math.cos(eps) + Math.cos(latEcl) * Math.sin(eps) * Math.sin(lon);
-      const dec = Math.asin(Math.max(-1, Math.min(1, sinDec))) / rad;
-
-      const y = Math.sin(lon) * Math.cos(eps) - Math.tan(latEcl) * Math.sin(eps);
-      const x = Math.cos(lon);
-      const raHours = (((Math.atan2(y, x) / rad) + 360) % 360) / 15;
-
-      return { ra: raHours, dec };
+      const m = getMoonEclipticAndEq(dateObj);
+      return { ra: m.ra, dec: m.dec };
     }
 
     function getCompassDir(az) {
@@ -1492,11 +1650,16 @@
       return Math.round(Math.acos(Math.max(-1, Math.min(1, cosSep))) / rad);
     }
 
-    // LST-based peak altitude & midnight transit calculation for Granby, CO
+    // Exact solar-midnight LST-based peak altitude & transit offset for Granby, CO
     function getTargetSeasonStats(target, siteDayUtc) {
       const y = siteDayUtc.getUTCFullYear();
-      const doy = Math.floor((Date.UTC(y, siteDayUtc.getUTCMonth(), siteDayUtc.getUTCDate()) - Date.UTC(y, 0, 0)) / 86400000);
-      const lstMidnight = ((doy / 365.25) * 24 + 6.7) % 24;
+      const m = siteDayUtc.getUTCMonth();
+      const day = siteDayUtc.getUTCDate();
+      const solarMidMs = Date.UTC(y, m, day + 1, 0, 0, 0) - (LON / 15) * 3600000;
+      const jd = solarMidMs / 86400000 + 2440587.5;
+      const d = jd - 2451545.0;
+      const gmst = ((18.697374558 + 24.06570982441908 * d) % 24 + 24) % 24;
+      const lstMidnight = ((gmst + LON / 15) % 24 + 24) % 24;
       const ha = Math.abs(((target.ra - lstMidnight + 36) % 24) - 12);
       const maxCulminationAlt = 90 - Math.abs(LAT - target.dec);
       const visiblePenalty = Math.max(0, (ha - 3.5) * 8);
@@ -1536,7 +1699,7 @@
     }
 
     function getWindClass(gust) {
-      if (gust < 8) return 'text-emerald-300';
+      if (gust < 10) return 'text-emerald-300';
       if (gust < 15) return 'text-amber-300';
       return 'text-rose-400';
     }
@@ -2121,8 +2284,15 @@
           darkPeakAz = tPos.az;
           darkPeakDate = dt;
         }
-        if (inDark && tPos.alt >= minClearance && h < endH) {
-          primeDarkHours += stepH;
+      }
+
+      // Integrate prime dark hours in 10-min midpoint slices across [duskH, dawnH] (no fencepost bias)
+      const fineStepH = 1 / 6;
+      for (let h = duskH; h < dawnH; h += fineStepH) {
+        const seg = Math.min(fineStepH, dawnH - h);
+        const hMid = h + seg / 2;
+        if (getAltAz(target.ra, target.dec, siteWallTimeToDate(siteDayUtc, hMid)).alt >= minClearance) {
+          primeDarkHours += seg;
         }
       }
 
@@ -2299,6 +2469,7 @@
 
     let modalRequestToken = 0;
     let targetModalHistoryPushed = false;
+    let currentModalTargetId = null;
 
     function openTargetModal(targetId, dayIdx = selectedDayIdx) {
       const target = TARGETS.find(t => t.id === targetId);
@@ -2307,6 +2478,7 @@
       const modal = document.getElementById('targetModal');
       if (!modal) return;
       const wasOpen = modal.classList.contains('flex');
+      currentModalTargetId = targetId;
 
       const d = getSiteDayUTC(dayIdx);
 
@@ -2443,7 +2615,8 @@
         const score = Math.round(Math.max(0, Math.min(100, (transitScore * 0.58 + altScore * 0.42) * moonFactor * 100)));
 
         const wx = weatherByDate[getDateKey(d)];
-        daily.push({ idx, date: d, alt: stats.alt, transitOffset: stats.transitOffsetHours, moonIllum: moon.illum, moonLabel: moon.label, inSeason, ideal, score, wxCloud: wx ? wx.nightCloud : null });
+        const wxCloud = wx && typeof wx.cloudAvg === 'number' ? wx.cloudAvg : null;
+        daily.push({ idx, date: d, alt: stats.alt, transitOffset: stats.transitOffsetHours, moonIllum: moon.illum, moonLabel: moon.label, inSeason, ideal, score, wxCloud });
 
         if (ideal) {
           if (!cur) {
@@ -2462,8 +2635,8 @@
               minMoonIllum: moon.illum,
               maxMoonIllum: moon.illum,
               sumScore: score,
-              bestWxCloud: wx ? wx.nightCloud : null,
-              bestWxIdx: wx ? idx : null
+              bestWxCloud: wxCloud,
+              bestWxIdx: wxCloud !== null ? idx : null
             };
           } else {
             cur.endIdx = idx;
@@ -2481,8 +2654,8 @@
               cur.bestNightMoonLabel = moon.label;
               cur.bestNightTransitOffset = stats.transitOffsetHours;
             }
-            if (wx && (cur.bestWxCloud === null || wx.nightCloud < cur.bestWxCloud)) {
-              cur.bestWxCloud = wx.nightCloud;
+            if (wxCloud !== null && (cur.bestWxCloud === null || wxCloud < cur.bestWxCloud)) {
+              cur.bestWxCloud = wxCloud;
               cur.bestWxIdx = idx;
             }
           }
@@ -2875,6 +3048,942 @@
       }
     }
 
+    // =========================================================
+    // 6C. AR SKY FINDER (CALIBRATABLE STAR-HOP OVERLAY)
+    // =========================================================
+    const AR_STARS = [
+      // Core bright navigation & Orion
+      { id: 'polaris', name: 'Polaris', ra: 2.530, dec: 89.264, mag: 2.0 },
+      { id: 'sirius', name: 'Sirius', ra: 6.752, dec: -16.716, mag: -1.46 },
+      { id: 'arcturus', name: 'Arcturus', ra: 14.261, dec: 19.182, mag: -0.05 },
+      { id: 'vega', name: 'Vega', ra: 18.616, dec: 38.784, mag: 0.03 },
+      { id: 'capella', name: 'Capella', ra: 5.278, dec: 45.998, mag: 0.08 },
+      { id: 'rigel', name: 'Rigel', ra: 5.242, dec: -8.202, mag: 0.13 },
+      { id: 'procyon', name: 'Procyon', ra: 7.655, dec: 5.225, mag: 0.34 },
+      { id: 'betelgeuse', name: 'Betelgeuse', ra: 5.919, dec: 7.407, mag: 0.42 },
+      { id: 'altair', name: 'Altair', ra: 19.846, dec: 8.868, mag: 0.76 },
+      { id: 'aldebaran', name: 'Aldebaran', ra: 4.599, dec: 16.509, mag: 0.86 },
+      { id: 'spica', name: 'Spica', ra: 13.420, dec: -11.161, mag: 0.97 },
+      { id: 'antares', name: 'Antares', ra: 16.490, dec: -26.432, mag: 0.96 },
+      { id: 'pollux', name: 'Pollux', ra: 7.755, dec: 28.026, mag: 1.14 },
+      { id: 'deneb', name: 'Deneb', ra: 20.690, dec: 45.280, mag: 1.25 },
+      { id: 'regulus', name: 'Regulus', ra: 10.140, dec: 11.967, mag: 1.35 },
+      { id: 'castor', name: 'Castor', ra: 7.577, dec: 31.888, mag: 1.58 },
+      { id: 'bellatrix', name: 'Bellatrix', ra: 5.419, dec: 6.350, mag: 1.64 },
+      { id: 'meissa', name: 'Meissa', ra: 5.586, dec: 9.934, mag: 3.39 },
+      { id: 'elnath', name: 'Elnath', ra: 5.438, dec: 28.608, mag: 1.65 },
+      { id: 'alnilam', name: 'Alnilam', ra: 5.604, dec: -1.202, mag: 1.69 },
+      { id: 'alnitak', name: 'Alnitak', ra: 5.679, dec: -1.943, mag: 1.77 },
+      { id: 'mintaka', name: 'Mintaka', ra: 5.533, dec: -0.299, mag: 2.23 },
+      { id: 'saiph', name: 'Saiph', ra: 5.796, dec: -9.670, mag: 2.09 },
+      // Ursa Major (Big Dipper)
+      { id: 'alioth', name: 'Alioth', ra: 12.900, dec: 55.960, mag: 1.77 },
+      { id: 'dubhe', name: 'Dubhe', ra: 11.062, dec: 61.751, mag: 1.79 },
+      { id: 'alkaid', name: 'Alkaid', ra: 13.792, dec: 49.313, mag: 1.86 },
+      { id: 'mizar', name: 'Mizar', ra: 13.399, dec: 54.925, mag: 2.23 },
+      { id: 'merak', name: 'Merak', ra: 11.031, dec: 56.382, mag: 2.37 },
+      { id: 'phecda', name: 'Phecda', ra: 11.897, dec: 53.695, mag: 2.44 },
+      { id: 'megrez', name: 'Megrez', ra: 12.257, dec: 57.033, mag: 3.31 },
+      // Ursa Minor (Little Dipper)
+      { id: 'kochab', name: 'Kochab', ra: 14.845, dec: 74.156, mag: 2.07 },
+      { id: 'pherkad', name: 'Pherkad', ra: 15.346, dec: 71.834, mag: 3.00 },
+      { id: 'yildun', name: 'Yildun', ra: 17.537, dec: 86.586, mag: 4.35 },
+      { id: 'urodelus', name: 'Urodelus', ra: 16.766, dec: 82.037, mag: 4.21 },
+      { id: 'zeta_umi', name: 'Alifa', ra: 15.734, dec: 77.794, mag: 4.29 },
+      { id: 'eta_umi', name: 'Anwar', ra: 16.292, dec: 75.755, mag: 4.95 },
+      // Cygnus
+      { id: 'sadr', name: 'Sadr', ra: 20.370, dec: 40.257, mag: 2.23 },
+      { id: 'gienah_cyg', name: 'Aljanah', ra: 20.770, dec: 33.970, mag: 2.48 },
+      { id: 'albireo', name: 'Albireo', ra: 19.512, dec: 27.960, mag: 3.05 },
+      { id: 'delta_cyg', name: 'Fawaris', ra: 19.750, dec: 45.131, mag: 2.87 },
+      // Cassiopeia
+      { id: 'schedar', name: 'Schedar', ra: 0.675, dec: 56.537, mag: 2.24 },
+      { id: 'caph', name: 'Caph', ra: 0.153, dec: 59.150, mag: 2.28 },
+      { id: 'navi', name: 'Navi', ra: 0.945, dec: 60.717, mag: 2.47 },
+      { id: 'ruchbah', name: 'Ruchbah', ra: 1.430, dec: 60.235, mag: 2.68 },
+      { id: 'segin', name: 'Segin', ra: 1.907, dec: 63.670, mag: 3.35 },
+      // Auriga
+      { id: 'menkalinan', name: 'Menkalinan', ra: 5.992, dec: 44.948, mag: 1.90 },
+      { id: 'hassaleh', name: 'Hassaleh', ra: 4.950, dec: 33.166, mag: 2.69 },
+      { id: 'mahasim', name: 'Mahasim', ra: 5.995, dec: 37.213, mag: 2.65 },
+      // Perseus
+      { id: 'mirfak', name: 'Mirfak', ra: 3.405, dec: 49.861, mag: 1.79 },
+      { id: 'algol', name: 'Algol', ra: 3.136, dec: 40.956, mag: 2.12 },
+      { id: 'zeta_per', name: 'Zeta Per', ra: 3.902, dec: 31.884, mag: 2.85 },
+      { id: 'eps_per', name: 'Adid', ra: 3.964, dec: 40.010, mag: 2.89 },
+      { id: 'gamma_per', name: 'Gamma Per', ra: 3.080, dec: 53.506, mag: 2.93 },
+      { id: 'delta_per', name: 'Delta Per', ra: 3.715, dec: 47.788, mag: 3.01 },
+      { id: 'menkib', name: 'Menkib', ra: 3.983, dec: 35.791, mag: 4.04 },
+      // Taurus
+      { id: 'zeta_tau', name: 'Tianguan', ra: 5.627, dec: 21.143, mag: 3.00 },
+      { id: 'alcyone', name: 'Pleiades', ra: 3.791, dec: 24.105, mag: 2.87 },
+      { id: 'hyadum', name: 'Prima Hyadum', ra: 4.330, dec: 15.628, mag: 3.65 },
+      { id: 'ain', name: 'Ain', ra: 4.477, dec: 19.180, mag: 3.53 },
+      { id: 'theta_tau', name: 'Chamukuy', ra: 4.476, dec: 15.962, mag: 3.40 },
+      // Gemini
+      { id: 'alhena', name: 'Alhena', ra: 6.629, dec: 16.399, mag: 1.93 },
+      { id: 'tejat', name: 'Tejat', ra: 6.383, dec: 22.514, mag: 2.88 },
+      { id: 'mebsuta', name: 'Mebsuta', ra: 6.732, dec: 25.131, mag: 2.98 },
+      { id: 'wasat', name: 'Wasat', ra: 7.335, dec: 21.982, mag: 3.53 },
+      { id: 'alzirr', name: 'Alzirr', ra: 6.755, dec: 12.896, mag: 3.36 },
+      { id: 'propus', name: 'Propus', ra: 6.248, dec: 22.507, mag: 3.28 },
+      // Andromeda
+      { id: 'alpheratz', name: 'Alpheratz', ra: 0.140, dec: 29.091, mag: 2.06 },
+      { id: 'mirach', name: 'Mirach', ra: 1.162, dec: 35.621, mag: 2.05 },
+      { id: 'almach', name: 'Almach', ra: 2.065, dec: 42.330, mag: 2.10 },
+      { id: 'delta_and', name: 'Delta And', ra: 0.655, dec: 30.861, mag: 3.27 },
+      // Pegasus
+      { id: 'markab', name: 'Markab', ra: 23.079, dec: 15.205, mag: 2.49 },
+      { id: 'scheat', name: 'Scheat', ra: 23.063, dec: 28.083, mag: 2.42 },
+      { id: 'algenib', name: 'Algenib', ra: 0.221, dec: 15.184, mag: 2.83 },
+      { id: 'enif', name: 'Enif', ra: 21.736, dec: 9.875, mag: 2.38 },
+      { id: 'biham', name: 'Biham', ra: 22.170, dec: 6.198, mag: 3.52 },
+      // Leo
+      { id: 'denebola', name: 'Denebola', ra: 11.818, dec: 14.572, mag: 2.14 },
+      { id: 'algieba', name: 'Algieba', ra: 10.333, dec: 19.842, mag: 2.01 },
+      { id: 'zosma', name: 'Zosma', ra: 11.235, dec: 20.524, mag: 2.56 },
+      { id: 'chertan', name: 'Chertan', ra: 11.237, dec: 15.430, mag: 3.34 },
+      { id: 'adhafera', name: 'Adhafera', ra: 10.278, dec: 23.417, mag: 3.44 },
+      { id: 'eta_leo', name: 'Eta Leo', ra: 10.122, dec: 16.763, mag: 3.52 },
+      { id: 'rasalas', name: 'Rasalas', ra: 9.879, dec: 26.007, mag: 3.88 },
+      // Canis Major
+      { id: 'adhara', name: 'Adhara', ra: 6.977, dec: -28.972, mag: 1.50 },
+      { id: 'wezen', name: 'Wezen', ra: 7.140, dec: -26.393, mag: 1.84 },
+      { id: 'mirzam', name: 'Mirzam', ra: 6.378, dec: -17.956, mag: 1.98 },
+      { id: 'aludra', name: 'Aludra', ra: 7.401, dec: -29.303, mag: 2.45 },
+      { id: 'muliphein', name: 'Muliphein', ra: 7.063, dec: -15.633, mag: 4.11 },
+      // Canis Minor
+      { id: 'gomeisa', name: 'Gomeisa', ra: 7.453, dec: 8.289, mag: 2.90 },
+      // Lyra
+      { id: 'sulafat', name: 'Sulafat', ra: 18.982, dec: 32.690, mag: 3.24 },
+      { id: 'sheliak', name: 'Sheliak', ra: 18.835, dec: 33.363, mag: 3.45 },
+      { id: 'zeta_lyr', name: 'Zeta Lyr', ra: 18.746, dec: 37.605, mag: 4.36 },
+      { id: 'delta_lyr', name: 'Delta Lyr', ra: 18.908, dec: 36.899, mag: 4.30 },
+      // Aquila
+      { id: 'tarazed', name: 'Tarazed', ra: 19.771, dec: 10.613, mag: 2.72 },
+      { id: 'alshain', name: 'Alshain', ra: 19.922, dec: 6.407, mag: 3.71 },
+      { id: 'theta_aql', name: 'Theta Aql', ra: 20.188, dec: -0.821, mag: 3.23 },
+      { id: 'delta_aql', name: 'Delta Aql', ra: 19.425, dec: 3.115, mag: 3.36 },
+      { id: 'zeta_aql', name: 'Okab', ra: 19.090, dec: 13.863, mag: 2.99 },
+      { id: 'lambda_aql', name: 'Lambda Aql', ra: 19.104, dec: -4.883, mag: 3.43 },
+      // Bootes
+      { id: 'izar', name: 'Izar', ra: 14.750, dec: 27.074, mag: 2.37 },
+      { id: 'muphrid', name: 'Muphrid', ra: 13.911, dec: 18.398, mag: 2.68 },
+      { id: 'seginus', name: 'Seginus', ra: 14.535, dec: 38.308, mag: 3.03 },
+      { id: 'nekkar', name: 'Nekkar', ra: 15.032, dec: 40.391, mag: 3.50 },
+      { id: 'rho_boo', name: 'Rho Boo', ra: 14.530, dec: 30.371, mag: 3.57 },
+      { id: 'delta_boo', name: 'Delta Boo', ra: 15.258, dec: 33.315, mag: 3.47 },
+      // Scorpius
+      { id: 'shaula', name: 'Shaula', ra: 17.560, dec: -37.104, mag: 1.63 },
+      { id: 'sargas', name: 'Sargas', ra: 17.622, dec: -42.998, mag: 1.87 },
+      { id: 'larawag', name: 'Larawag', ra: 16.836, dec: -34.293, mag: 2.29 },
+      { id: 'dschubba', name: 'Dschubba', ra: 16.006, dec: -22.622, mag: 2.32 },
+      { id: 'acrab', name: 'Acrab', ra: 16.091, dec: -19.805, mag: 2.62 },
+      { id: 'pi_sco', name: 'Pi Sco', ra: 15.981, dec: -26.114, mag: 2.89 },
+      { id: 'sigma_sco', name: 'Alniyat', ra: 16.353, dec: -25.593, mag: 2.89 },
+      // Sagittarius (Teapot)
+      { id: 'kaus_aus', name: 'Kaus Australis', ra: 18.403, dec: -34.385, mag: 1.85 },
+      { id: 'nunki', name: 'Nunki', ra: 18.921, dec: -26.297, mag: 2.02 },
+      { id: 'ascella', name: 'Ascella', ra: 19.043, dec: -29.880, mag: 2.59 },
+      { id: 'kaus_med', name: 'Kaus Media', ra: 18.350, dec: -29.828, mag: 2.70 },
+      { id: 'kaus_bor', name: 'Kaus Borealis', ra: 18.466, dec: -25.422, mag: 2.81 },
+      { id: 'alnasl', name: 'Alnasl', ra: 18.097, dec: -30.424, mag: 2.99 },
+      { id: 'phi_sgr', name: 'Phi Sgr', ra: 18.761, dec: -26.991, mag: 3.17 },
+      { id: 'tau_sgr', name: 'Tau Sgr', ra: 19.115, dec: -27.670, mag: 3.32 },
+      // Cepheus
+      { id: 'alderamin', name: 'Alderamin', ra: 21.310, dec: 62.586, mag: 2.44 },
+      { id: 'errai', name: 'Errai', ra: 23.656, dec: 77.632, mag: 3.21 },
+      { id: 'alfirk', name: 'Alfirk', ra: 21.477, dec: 70.561, mag: 3.23 },
+      { id: 'zeta_cep', name: 'Zeta Cep', ra: 22.181, dec: 58.201, mag: 3.35 },
+      { id: 'iota_cep', name: 'Iota Cep', ra: 22.828, dec: 66.200, mag: 3.52 }
+    ];
+
+    const AR_CONSTELLATIONS = [
+      // Orion
+      ['meissa', 'betelgeuse'], ['meissa', 'bellatrix'],
+      ['betelgeuse', 'bellatrix'], ['betelgeuse', 'alnitak'], ['bellatrix', 'mintaka'],
+      ['mintaka', 'alnilam'], ['alnilam', 'alnitak'],
+      ['mintaka', 'rigel'], ['alnitak', 'saiph'], ['rigel', 'saiph'],
+      // Ursa Major (Big Dipper)
+      ['dubhe', 'merak'], ['merak', 'phecda'], ['phecda', 'megrez'],
+      ['megrez', 'dubhe'], ['megrez', 'alioth'], ['alioth', 'mizar'], ['mizar', 'alkaid'],
+      // Ursa Minor (Little Dipper)
+      ['polaris', 'yildun'], ['yildun', 'urodelus'], ['urodelus', 'zeta_umi'],
+      ['zeta_umi', 'eta_umi'], ['eta_umi', 'pherkad'], ['pherkad', 'kochab'], ['kochab', 'zeta_umi'],
+      // Cassiopeia
+      ['caph', 'schedar'], ['schedar', 'navi'], ['navi', 'ruchbah'], ['ruchbah', 'segin'],
+      // Cepheus
+      ['alderamin', 'alfirk'], ['alfirk', 'errai'], ['errai', 'iota_cep'],
+      ['iota_cep', 'zeta_cep'], ['zeta_cep', 'alderamin'], ['alfirk', 'iota_cep'],
+      // Cygnus (Northern Cross)
+      ['deneb', 'sadr'], ['sadr', 'albireo'], ['delta_cyg', 'sadr'], ['sadr', 'gienah_cyg'],
+      // Auriga
+      ['capella', 'menkalinan'], ['menkalinan', 'mahasim'], ['mahasim', 'elnath'],
+      ['elnath', 'hassaleh'], ['hassaleh', 'capella'],
+      // Perseus
+      ['gamma_per', 'mirfak'], ['mirfak', 'delta_per'], ['delta_per', 'eps_per'],
+      ['eps_per', 'menkib'], ['menkib', 'zeta_per'], ['mirfak', 'algol'],
+      // Taurus
+      ['elnath', 'ain'], ['ain', 'aldebaran'], ['aldebaran', 'theta_tau'],
+      ['theta_tau', 'hyadum'], ['hyadum', 'alcyone'], ['aldebaran', 'zeta_tau'],
+      // Gemini
+      ['castor', 'pollux'], ['castor', 'mebsuta'], ['mebsuta', 'tejat'],
+      ['tejat', 'propus'], ['pollux', 'wasat'], ['wasat', 'alhena'], ['alhena', 'alzirr'],
+      // Andromeda
+      ['alpheratz', 'delta_and'], ['delta_and', 'mirach'], ['mirach', 'almach'],
+      // Pegasus (Great Square + neck)
+      ['alpheratz', 'scheat'], ['scheat', 'markab'], ['markab', 'algenib'],
+      ['algenib', 'alpheratz'], ['markab', 'biham'], ['biham', 'enif'],
+      // Leo
+      ['regulus', 'eta_leo'], ['eta_leo', 'algieba'], ['algieba', 'adhafera'],
+      ['adhafera', 'rasalas'], ['algieba', 'zosma'], ['zosma', 'denebola'],
+      ['denebola', 'chertan'], ['chertan', 'zosma'], ['regulus', 'chertan'],
+      // Canis Major
+      ['mirzam', 'sirius'], ['sirius', 'muliphein'], ['sirius', 'wezen'],
+      ['wezen', 'adhara'], ['wezen', 'aludra'],
+      // Canis Minor
+      ['procyon', 'gomeisa'],
+      // Lyra
+      ['vega', 'zeta_lyr'], ['zeta_lyr', 'delta_lyr'], ['delta_lyr', 'sulafat'],
+      ['sulafat', 'sheliak'], ['sheliak', 'zeta_lyr'],
+      // Aquila
+      ['tarazed', 'altair'], ['altair', 'alshain'], ['altair', 'delta_aql'],
+      ['delta_aql', 'zeta_aql'], ['delta_aql', 'lambda_aql'], ['altair', 'theta_aql'],
+      // Bootes
+      ['arcturus', 'muphrid'], ['arcturus', 'izar'], ['izar', 'delta_boo'],
+      ['delta_boo', 'nekkar'], ['nekkar', 'seginus'], ['seginus', 'rho_boo'], ['rho_boo', 'arcturus'],
+      // Scorpius
+      ['acrab', 'dschubba'], ['pi_sco', 'dschubba'], ['dschubba', 'sigma_sco'],
+      ['sigma_sco', 'antares'], ['antares', 'larawag'], ['larawag', 'sargas'], ['sargas', 'shaula'],
+      // Sagittarius (Teapot)
+      ['alnasl', 'kaus_med'], ['kaus_med', 'kaus_bor'], ['kaus_bor', 'phi_sgr'],
+      ['phi_sgr', 'nunki'], ['nunki', 'tau_sgr'], ['tau_sgr', 'ascella'],
+      ['ascella', 'kaus_aus'], ['kaus_aus', 'alnasl'], ['kaus_med', 'kaus_aus'], ['phi_sgr', 'kaus_aus'],
+      // Summer Triangle (subtle)
+      ['vega', 'deneb'], ['deneb', 'altair'], ['altair', 'vega']
+    ];
+
+    const AR_CONSTELLATION_LABELS = [
+      { name: 'ORION', stars: ['betelgeuse', 'bellatrix', 'rigel', 'saiph'] },
+      { name: 'URSA MAJOR', stars: ['dubhe', 'merak', 'phecda', 'megrez', 'alioth', 'mizar', 'alkaid'] },
+      { name: 'URSA MINOR', stars: ['polaris', 'kochab', 'pherkad', 'zeta_umi'] },
+      { name: 'CASSIOPEIA', stars: ['caph', 'schedar', 'navi', 'ruchbah', 'segin'] },
+      { name: 'CEPHEUS', stars: ['alderamin', 'alfirk', 'errai', 'zeta_cep', 'iota_cep'] },
+      { name: 'CYGNUS', stars: ['deneb', 'sadr', 'albireo', 'delta_cyg', 'gienah_cyg'] },
+      { name: 'AURIGA', stars: ['capella', 'menkalinan', 'mahasim', 'elnath', 'hassaleh'] },
+      { name: 'PERSEUS', stars: ['mirfak', 'algol', 'delta_per', 'eps_per', 'zeta_per'] },
+      { name: 'TAURUS', stars: ['aldebaran', 'ain', 'theta_tau', 'elnath'] },
+      { name: 'GEMINI', stars: ['castor', 'pollux', 'mebsuta', 'wasat', 'alhena'] },
+      { name: 'ANDROMEDA', stars: ['alpheratz', 'mirach', 'almach'] },
+      { name: 'PEGASUS', stars: ['markab', 'scheat', 'algenib', 'alpheratz'] },
+      { name: 'LEO', stars: ['regulus', 'algieba', 'zosma', 'denebola', 'chertan'] },
+      { name: 'CANIS MAJOR', stars: ['sirius', 'wezen', 'adhara', 'mirzam'] },
+      { name: 'CANIS MINOR', stars: ['procyon', 'gomeisa'] },
+      { name: 'LYRA', stars: ['vega', 'sulafat', 'sheliak', 'zeta_lyr'] },
+      { name: 'AQUILA', stars: ['altair', 'tarazed', 'delta_aql', 'theta_aql'] },
+      { name: 'BOÖTES', stars: ['arcturus', 'izar', 'nekkar', 'seginus'] },
+      { name: 'SCORPIUS', stars: ['antares', 'dschubba', 'larawag', 'sargas', 'shaula'] },
+      { name: 'SAGITTARIUS', stars: ['kaus_aus', 'kaus_med', 'kaus_bor', 'nunki', 'ascella'] }
+    ];
+
+    const AR_STAR_MAP = new Map(AR_STARS.map(s => [s.id, s]));
+
+    let arModalHistoryPushed = false;
+    let arRafId = null;
+    let arStream = null;
+    let arSensorsActive = false;
+    let arOrientationHandler = null;
+    let arOrientationEventName = null;
+    let arCenterAz = 180;
+    let arCenterAlt = 35;
+    let arRawAz = 180;
+    let arRawAlt = 35;
+    let arHasSensorReading = false;
+    let arAzOffset = 0;
+    let arFovYDeg = 55;
+    let arReticlePortrait = false;
+    let arMountMode = 'camera'; // 'camera' | 'mount_top'
+    const AR_MOUNT_MODES = [
+      { id: 'camera', label: 'Normal', hint: 'Sensor Normal: point rear camera at sky' },
+      { id: 'mount_top', label: 'Flat', hint: 'Sensor Flat: lay flat on scope, top edge points at sky' }
+    ];
+
+    function applyArMountModeUi() {
+      const btn = document.getElementById('btnArMountMode');
+      if (!btn) return;
+      const meta = AR_MOUNT_MODES.find(m => m.id === arMountMode) || AR_MOUNT_MODES[0];
+      btn.textContent = meta.label;
+      const isMount = arMountMode !== 'camera';
+      btn.classList.toggle('border-violet-500/60', isMount);
+      btn.classList.toggle('bg-violet-950/70', isMount);
+      btn.classList.toggle('text-violet-200', isMount);
+      btn.classList.toggle('border-slate-700/80', !isMount);
+      btn.classList.toggle('bg-[#0b1019]/85', !isMount);
+      btn.classList.toggle('text-slate-200', !isMount);
+    }
+    let arTargetId = '';
+    let arTimeMode = 'now';
+    let arDragActive = false;
+    let arDragStartX = 0;
+    let arDragStartY = 0;
+    let arDragStartAz = 180;
+    let arDragStartAlt = 35;
+
+    try {
+      const savedOffset = Number(localStorage.getItem('rok135_ar_az_offset'));
+      if (Number.isFinite(savedOffset)) arAzOffset = Math.max(-180, Math.min(180, Math.round(savedOffset)));
+    } catch (e) {}
+
+    function normalizeSignedDeg(deg) {
+      return ((deg + 540) % 360) - 180;
+    }
+
+    function normalizeAzDeg(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function getArObservationDate() {
+      if (arTimeMode === 'now') return new Date();
+      const decHour = Number(arTimeMode);
+      const dayUtc = getSiteDayUTC(selectedDayIdx);
+      return siteWallTimeToDate(dayUtc, Number.isFinite(decHour) ? decHour : 23);
+    }
+
+    function setArAzOffset(val) {
+      arAzOffset = Math.max(-180, Math.min(180, Math.round(normalizeSignedDeg(val))));
+      try { localStorage.setItem('rok135_ar_az_offset', String(arAzOffset)); } catch (e) {}
+      const slider = document.getElementById('skyArOffsetSlider');
+      const label = document.getElementById('skyArOffsetValue');
+      if (slider) slider.value = String(arAzOffset);
+      if (label) label.textContent = `${arAzOffset > 0 ? '+' : ''}${arAzOffset}°`;
+    }
+
+    function setArStatus(msg, durationMs = 3500) {
+      const el = document.getElementById('skyArStatusMsg');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (durationMs > 0) {
+        clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(() => el.classList.add('hidden'), durationMs);
+      }
+    }
+
+    function populateArTargetSelect() {
+      const sel = document.getElementById('skyArTargetSelect');
+      if (!sel || sel.options.length > 1) return;
+      const sorted = [...TARGETS].sort((a, b) => a.name.localeCompare(b.name));
+      for (const t of sorted) {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `${t.name} (${t.catalog})`;
+        sel.appendChild(opt);
+      }
+    }
+
+    function updateArAlignTargetBtn() {
+      const btn = document.getElementById('btnArAlignTarget');
+      if (!btn) return;
+      const target = TARGETS.find(t => t.id === arTargetId);
+      if (target) {
+        btn.textContent = target.name.split(' ')[0];
+        btn.title = `Align compass to ${target.name}`;
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    // Rectilinear tangent-plane projection from (az, alt) to canvas (x, y)
+    function projectSkyPoint(azDeg, altDeg, centerAzDeg, centerAltDeg, w, h, fovYDeg) {
+      const rad = Math.PI / 180;
+      const dAz = normalizeSignedDeg(azDeg - centerAzDeg) * rad;
+      const alt = altDeg * rad;
+      const cAlt = centerAltDeg * rad;
+
+      const sinAlt = Math.sin(alt);
+      const cosAlt = Math.cos(alt);
+      const sinC = Math.sin(cAlt);
+      const cosC = Math.cos(cAlt);
+      const cosD = Math.cos(dAz);
+
+      const xSky = cosAlt * Math.sin(dAz);
+      const ySky = sinAlt * cosC - cosAlt * sinC * cosD;
+      const zSky = sinAlt * sinC + cosAlt * cosC * cosD;
+      if (zSky <= 0.04) return null;
+
+      const focalPx = (h / 2) / Math.tan((fovYDeg * rad) / 2);
+      return {
+        x: w / 2 + (xSky / zSky) * focalPx,
+        y: h / 2 - (ySky / zSky) * focalPx,
+        z: zSky,
+        focalPx
+      };
+    }
+
+    // Convert W3C DeviceOrientation Euler angles to world Az/Alt for the chosen mount axis
+    function deviceOrientationToAzAlt(alphaDeg, betaDeg, gammaDeg, webkitHeading, mode = arMountMode) {
+      const rad = Math.PI / 180;
+      const z = (alphaDeg || 0) * rad;
+      const x = (betaDeg || 0) * rad;
+      const y = (gammaDeg || 0) * rad;
+
+      const cX = Math.cos(x), sX = Math.sin(x);
+      const cY = Math.cos(y), sY = Math.sin(y);
+      const cZ = Math.cos(z), sZ = Math.sin(z);
+
+      let wx, wy, wz;
+      if (mode === 'mount_top') {
+        // Sensor Flat (AstroHopper): device +Y (top edge) rotated by Rz(z)*Rx(x)*Ry(y)
+        wx = -sZ * cX;
+        wy = cZ * cX;
+        wz = sX;
+      } else {
+        // Sensor Normal (handheld AR): rear camera optical axis (0, 0, -1)
+        wx = -cZ * sY - sZ * sX * cY;
+        wy = -sZ * sY + cZ * sX * cY;
+        wz = -cX * cY;
+      }
+
+      const alt = Math.asin(Math.max(-1, Math.min(1, wz))) / rad;
+      let az = normalizeAzDeg(Math.atan2(wx, wy) / rad);
+      if (typeof webkitHeading === 'number' && Number.isFinite(webkitHeading) && Math.abs(alt) < 75) {
+        az = normalizeAzDeg(webkitHeading);
+      }
+      return { az, alt };
+    }
+
+    function computeAngleDeltaSmooth(current, target, alpha) {
+      return normalizeAzDeg(current + normalizeSignedDeg(target - current) * alpha);
+    }
+
+    function getArAlignObject(key, obsDate) {
+      if (key === 'moon') {
+        const m = getMoonRaDec(obsDate);
+        const aa = getAltAz(m.ra, m.dec, obsDate);
+        return { label: 'Moon', az: aa.az, alt: aa.alt };
+      }
+      if (key === 'target') {
+        const t = TARGETS.find(x => x.id === arTargetId);
+        if (!t) return null;
+        const aa = getAltAz(t.ra, t.dec, obsDate);
+        return { label: t.name, az: aa.az, alt: aa.alt };
+      }
+      const s = AR_STAR_MAP.get(key);
+      if (!s) return null;
+      const aa = getAltAz(s.ra, s.dec, obsDate);
+      return { label: s.name, az: aa.az, alt: aa.alt };
+    }
+
+    function alignArToObject(key) {
+      const obsDate = getArObservationDate();
+      const obj = getArAlignObject(key, obsDate);
+      if (!obj) return;
+      if (arSensorsActive && arHasSensorReading) {
+        setArAzOffset(obj.az - arRawAz);
+        setArStatus(`Aligned to ${obj.label} (offset ${arAzOffset > 0 ? '+' : ''}${arAzOffset}°)`);
+      } else {
+        arCenterAz = obj.az;
+        arCenterAlt = Math.max(-20, Math.min(88, obj.alt));
+        setArStatus(`Aimed at ${obj.label} (${Math.round(obj.az)}° ${getCompassDir(obj.az)}, Alt ${Math.round(obj.alt)}°)`);
+      }
+    }
+
+    function renderSkyArFrame() {
+      const modal = document.getElementById('skyArModal');
+      if (!modal || modal.classList.contains('hidden')) {
+        arRafId = null;
+        return;
+      }
+
+      const canvas = document.getElementById('skyArCanvas');
+      if (canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.max(1, Math.round(rect.width * dpr));
+        const targetH = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          // Apply smooth sensor heading + manual compass offset
+          if (arSensorsActive && arHasSensorReading) {
+            const calibratedAz = normalizeAzDeg(arRawAz + arAzOffset);
+            arCenterAz = computeAngleDeltaSmooth(arCenterAz, calibratedAz, 0.25);
+            arCenterAlt = arCenterAlt + (arRawAlt - arCenterAlt) * 0.25;
+          }
+
+          const obsDate = getArObservationDate();
+          const hasCam = !!arStream;
+
+          // Sky background gradient (transparent when live camera is active)
+          if (!hasCam) {
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, '#040812');
+            grad.addColorStop(0.65, '#091121');
+            grad.addColorStop(1, '#111b2e');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+          } else {
+            ctx.fillStyle = 'rgba(4, 7, 13, 0.22)';
+            ctx.fillRect(0, 0, w, h);
+          }
+
+          // Altitude rings (0° horizon, 20°, 40°, 60°)
+          const rings = [
+            { alt: 0, color: 'rgba(56, 189, 248, 0.42)', dash: [], width: 1.4, label: 'HORIZON' },
+            { alt: 20, color: 'rgba(148, 163, 184, 0.16)', dash: [4, 6], width: 1, label: '20°' },
+            { alt: 40, color: 'rgba(52, 211, 153, 0.22)', dash: [5, 5], width: 1, label: '40°' },
+            { alt: 60, color: 'rgba(148, 163, 184, 0.14)', dash: [4, 6], width: 1, label: '60°' }
+          ];
+          for (const ring of rings) {
+            ctx.beginPath();
+            ctx.strokeStyle = ring.color;
+            ctx.lineWidth = ring.width;
+            ctx.setLineDash(ring.dash);
+            let started = false;
+            for (let az = 0; az <= 360; az += 4) {
+              const p = projectSkyPoint(az, ring.alt, arCenterAz, arCenterAlt, w, h, arFovYDeg);
+              if (!p || p.x < -120 || p.x > w + 120 || p.y < -120 || p.y > h + 120) {
+                started = false;
+                continue;
+              }
+              if (!started) {
+                ctx.moveTo(p.x, p.y);
+                started = true;
+              } else {
+                ctx.lineTo(p.x, p.y);
+              }
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Subtle ground tint along horizon labels (cardinal compass markers)
+          const cardinals = [
+            { az: 0, l: 'N', major: true }, { az: 45, l: 'NE', major: false },
+            { az: 90, l: 'E', major: true }, { az: 135, l: 'SE', major: false },
+            { az: 180, l: 'S', major: true }, { az: 225, l: 'SW', major: false },
+            { az: 270, l: 'W', major: true }, { az: 315, l: 'NW', major: false }
+          ];
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          for (const c of cardinals) {
+            const p = projectSkyPoint(c.az, 0, arCenterAz, arCenterAlt, w, h, arFovYDeg);
+            if (!p || p.x < -20 || p.x > w + 20 || p.y < -20 || p.y > h + 20) continue;
+            ctx.fillStyle = c.major ? 'rgba(56, 189, 248, 0.95)' : 'rgba(148, 163, 184, 0.65)';
+            ctx.font = c.major ? '700 13px "JetBrains Mono", monospace' : '600 10px "JetBrains Mono", monospace';
+            ctx.fillText(c.l, p.x, p.y + 7);
+            ctx.beginPath();
+            ctx.strokeStyle = c.major ? 'rgba(56, 189, 248, 0.7)' : 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 1.2;
+            ctx.moveTo(p.x, p.y - 4);
+            ctx.lineTo(p.x, p.y + 4);
+            ctx.stroke();
+          }
+
+          // Project bright stars
+          const projectedStars = new Map();
+          for (const s of AR_STARS) {
+            const aa = getAltAz(s.ra, s.dec, obsDate);
+            const p = projectSkyPoint(aa.az, aa.alt, arCenterAz, arCenterAlt, w, h, arFovYDeg);
+            if (p) projectedStars.set(s.id, { ...p, az: aa.az, alt: aa.alt, star: s });
+          }
+
+          // Constellation stick lines
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.lineWidth = 1;
+          for (const [idA, idB] of AR_CONSTELLATIONS) {
+            const a = projectedStars.get(idA);
+            const b = projectedStars.get(idB);
+            if (!a || !b) continue;
+            if ((a.x < -200 && b.x < -200) || (a.x > w + 200 && b.x > w + 200)) continue;
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+          }
+          ctx.stroke();
+
+          // Constellation name labels (subtle, Stellarium-style)
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '600 9px "JetBrains Mono", monospace';
+          for (const cLabel of AR_CONSTELLATION_LABELS) {
+            let sumX = 0, sumY = 0, count = 0, above = 0;
+            for (const sid of cLabel.stars) {
+              const p = projectedStars.get(sid);
+              if (!p) continue;
+              sumX += p.x;
+              sumY += p.y;
+              count++;
+              if (p.alt >= 0) above++;
+            }
+            if (!count) continue;
+            const lx = sumX / count;
+            const ly = sumY / count;
+            if (lx < -40 || lx > w + 40 || ly < -20 || ly > h + 20) continue;
+            ctx.fillStyle = above > 0 ? 'rgba(148, 163, 184, 0.48)' : 'rgba(148, 163, 184, 0.20)';
+            ctx.fillText(cLabel.name, lx, ly);
+          }
+
+          // Render stars
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          for (const ps of projectedStars.values()) {
+            if (ps.x < -30 || ps.x > w + 30 || ps.y < -30 || ps.y > h + 30) continue;
+            const r = Math.max(1.3, 4.1 - ps.star.mag * 0.72);
+            const alpha = ps.alt < 0 ? 0.35 : 0.95;
+            ctx.beginPath();
+            ctx.fillStyle = ps.star.id === 'polaris' ? `rgba(253, 224, 71, ${alpha})` : `rgba(241, 245, 249, ${alpha})`;
+            ctx.arc(ps.x, ps.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            if (ps.star.mag <= 2.05 || ps.star.id === 'polaris') {
+              ctx.fillStyle = ps.star.id === 'polaris' ? `rgba(253, 224, 71, ${alpha * 0.95})` : `rgba(203, 213, 225, ${alpha * 0.78})`;
+              ctx.font = '500 10px Inter, sans-serif';
+              ctx.fillText(ps.star.name, ps.x + r + 4, ps.y);
+            }
+          }
+
+          // Render Moon
+          const moonEq = getMoonRaDec(obsDate);
+          const moonAA = getAltAz(moonEq.ra, moonEq.dec, obsDate);
+          const moonP = projectSkyPoint(moonAA.az, moonAA.alt, arCenterAz, arCenterAlt, w, h, arFovYDeg);
+          if (moonP && moonP.x > -40 && moonP.x < w + 40 && moonP.y > -40 && moonP.y < h + 40) {
+            const moonInfo = getMoonPhaseInfo(obsDate);
+            ctx.beginPath();
+            ctx.fillStyle = 'rgba(254, 249, 195, 0.16)';
+            ctx.arc(moonP.x, moonP.y, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.fillStyle = moonAA.alt < 0 ? 'rgba(253, 224, 71, 0.4)' : 'rgba(254, 249, 195, 0.95)';
+            ctx.arc(moonP.x, moonP.y, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.95)';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.fillText(`Moon ${moonInfo.illum}%`, moonP.x + 12, moonP.y);
+          }
+
+          // Render all 35 Rok 135 targets
+          let guidedAA = null;
+          let guidedP = null;
+          let guidedTarget = null;
+          const pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.005);
+
+          for (const t of TARGETS) {
+            const aa = getAltAz(t.ra, t.dec, obsDate);
+            const p = projectSkyPoint(aa.az, aa.alt, arCenterAz, arCenterAlt, w, h, arFovYDeg);
+            const isGuided = t.id === arTargetId;
+            if (isGuided) {
+              guidedAA = aa;
+              guidedP = p;
+              guidedTarget = t;
+            }
+            if (!p || p.x < -40 || p.x > w + 40 || p.y < -40 || p.y > h + 40) continue;
+
+            const below = aa.alt < 0;
+            const dotColor = isGuided ? '#34d399' : (t.category === 'gem' ? '#fbbf24' : '#38bdf8');
+            ctx.globalAlpha = isGuided ? 1 : (below ? 0.32 : 0.85);
+
+            ctx.beginPath();
+            ctx.strokeStyle = dotColor;
+            ctx.lineWidth = isGuided ? 2 : 1.2;
+            ctx.arc(p.x, p.y, isGuided ? 9 + pulse * 4 : 5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.fillStyle = dotColor;
+            ctx.arc(p.x, p.y, isGuided ? 3 : 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            const distToCenter = Math.hypot(p.x - w / 2, p.y - h / 2);
+            if (isGuided || distToCenter < 150 || (aa.alt >= 20 && arFovYDeg <= 45)) {
+              ctx.fillStyle = isGuided ? '#6ee7b7' : (t.category === 'gem' ? '#fde68a' : '#bae6fd');
+              ctx.font = isGuided ? '700 11.5px Inter, sans-serif' : '500 9.5px Inter, sans-serif';
+              ctx.fillText(t.name, p.x + (isGuided ? 14 : 9), p.y);
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          // Sony a6500 + Rokinon 135mm true-scale FOV reticle (9.9° × 6.6°)
+          const rad = Math.PI / 180;
+          const focalPx = (h / 2) / Math.tan((arFovYDeg * rad) / 2);
+          const fovW = arReticlePortrait ? 6.6 : 9.9;
+          const fovH = arReticlePortrait ? 9.9 : 6.6;
+          const retW = 2 * Math.tan((fovW * rad) / 2) * focalPx;
+          const retH = 2 * Math.tan((fovH * rad) / 2) * focalPx;
+
+          const rx = w / 2 - retW / 2;
+          const ry = h / 2 - retH / 2;
+          const inFrame = !!(guidedP && guidedP.x >= rx && guidedP.x <= rx + retW && guidedP.y >= ry && guidedP.y <= ry + retH);
+
+          ctx.strokeStyle = inFrame ? '#34d399' : 'rgba(56, 189, 248, 0.8)';
+          ctx.lineWidth = inFrame ? 2.2 : 1.4;
+          ctx.setLineDash(inFrame ? [] : [6, 4]);
+          ctx.strokeRect(rx, ry, retW, retH);
+          ctx.setLineDash([]);
+
+          // Center crosshair
+          ctx.strokeStyle = inFrame ? 'rgba(52, 211, 153, 0.9)' : 'rgba(255, 255, 255, 0.65)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(w / 2 - 8, h / 2); ctx.lineTo(w / 2 - 2.5, h / 2);
+          ctx.moveTo(w / 2 + 2.5, h / 2); ctx.lineTo(w / 2 + 8, h / 2);
+          ctx.moveTo(w / 2, h / 2 - 8); ctx.lineTo(w / 2, h / 2 - 2.5);
+          ctx.moveTo(w / 2, h / 2 + 2.5); ctx.lineTo(w / 2, h / 2 + 8);
+          ctx.stroke();
+
+          ctx.fillStyle = inFrame ? 'rgba(110, 231, 183, 0.95)' : 'rgba(148, 163, 184, 0.8)';
+          ctx.font = '600 9.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`135mm ${fovW}°×${fovH}°`, w / 2, ry - 4);
+
+          // Guiding arrow + angular distance chip when a target is selected & outside frame
+          if (guidedTarget && guidedAA && !inFrame) {
+            const dAzSigned = normalizeSignedDeg(guidedAA.az - arCenterAz);
+            const dAltSigned = guidedAA.alt - arCenterAlt;
+            const screenAngle = Math.atan2(-dAltSigned, dAzSigned * Math.max(0.2, Math.cos(arCenterAlt * rad)));
+            const marginX = w / 2 - 44;
+            const marginY = h / 2 - 110;
+            const ax = w / 2 + Math.cos(screenAngle) * Math.min(Math.abs(marginX / (Math.cos(screenAngle) || 0.001)), Math.abs(marginY / (Math.sin(screenAngle) || 0.001)));
+            const ay = h / 2 + Math.sin(screenAngle) * Math.min(Math.abs(marginX / (Math.cos(screenAngle) || 0.001)), Math.abs(marginY / (Math.sin(screenAngle) || 0.001)));
+
+            ctx.save();
+            ctx.translate(ax, ay);
+            ctx.rotate(screenAngle);
+            ctx.fillStyle = '#34d399';
+            ctx.beginPath();
+            ctx.moveTo(11, 0);
+            ctx.lineTo(-7, -7);
+            ctx.lineTo(-4, 0);
+            ctx.lineTo(-7, 7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            const dirText = `${dAzSigned >= 0 ? '→' : '←'} ${Math.abs(Math.round(dAzSigned))}°  ${dAltSigned >= 0 ? '↑' : '↓'} ${Math.abs(Math.round(dAltSigned))}°`;
+            ctx.fillStyle = 'rgba(6, 78, 59, 0.88)';
+            ctx.font = '600 10.5px "JetBrains Mono", monospace';
+            const tw = ctx.measureText(dirText).width + 14;
+            const bx = Math.max(8, Math.min(w - tw - 8, w / 2 - tw / 2));
+            const by = Math.min(h - 32, ry + retH + 14);
+            ctx.fillRect(bx, by, tw, 22);
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(bx, by, tw, 22);
+            ctx.fillStyle = '#a7f3d0';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(dirText, bx + tw / 2, by + 11);
+          }
+
+          // Update readout HUD
+          const readout = document.getElementById('skyArReadout');
+          if (readout) {
+            const azInt = Math.round(normalizeAzDeg(arCenterAz));
+            readout.textContent = `${azInt}° ${getCompassDir(azInt)} · Alt ${Math.round(arCenterAlt)}°`;
+          }
+          const timeLbl = document.getElementById('skyArTimeLabel');
+          if (timeLbl) {
+            timeLbl.textContent = arTimeMode === 'now'
+              ? `Live ${format12h(obsDate)} MT`
+              : `${formatShortDate(getSiteDayUTC(selectedDayIdx))} ${format12h(obsDate)} MT`;
+          }
+        }
+      }
+
+      arRafId = requestAnimationFrame(renderSkyArFrame);
+    }
+
+    async function toggleArCamera() {
+      const btn = document.getElementById('btnArCamera');
+      const video = document.getElementById('skyArVideo');
+      if (arStream) {
+        stopArCamera();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setArStatus('Camera unavailable on this browser');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        arStream = stream;
+        if (video) {
+          video.srcObject = stream;
+          video.classList.remove('hidden');
+          try { await video.play(); } catch (e) {}
+        }
+        if (btn) {
+          btn.classList.add('border-emerald-500/60', 'bg-emerald-950/70', 'text-emerald-300');
+          btn.textContent = 'Cam On';
+        }
+      } catch (err) {
+        setArStatus('Camera denied — using dark sky map');
+      }
+    }
+
+    function stopArCamera() {
+      if (arStream) {
+        arStream.getTracks().forEach(t => t.stop());
+        arStream = null;
+      }
+      const video = document.getElementById('skyArVideo');
+      if (video) {
+        video.srcObject = null;
+        video.classList.add('hidden');
+      }
+      const btn = document.getElementById('btnArCamera');
+      if (btn) {
+        btn.classList.remove('border-emerald-500/60', 'bg-emerald-950/70', 'text-emerald-300');
+        btn.textContent = 'Camera';
+      }
+    }
+
+    async function toggleArSensors() {
+      if (arSensorsActive) {
+        stopArSensors();
+        return;
+      }
+      if (typeof window.DeviceOrientationEvent === 'undefined') {
+        setArStatus('Motion sensors unavailable — drag to pan');
+        return;
+      }
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm !== 'granted') {
+            setArStatus('Sensor permission denied — drag to pan');
+            return;
+          }
+        } catch (err) {
+          setArStatus('Sensor access blocked — drag to pan');
+          return;
+        }
+      }
+
+      arOrientationHandler = (e) => {
+        if (e.beta === null && e.gamma === null && e.alpha === null) return;
+        const heading = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : null;
+        const aa = deviceOrientationToAzAlt(e.alpha, e.beta, e.gamma, heading);
+        arRawAz = aa.az;
+        arRawAlt = Math.max(-25, Math.min(89, aa.alt));
+        arHasSensorReading = true;
+      };
+      arOrientationEventName = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+      window.addEventListener(arOrientationEventName, arOrientationHandler, true);
+      arSensorsActive = true;
+
+      const btn = document.getElementById('btnArSensors');
+      const dot = document.getElementById('skyArModeDot');
+      if (btn) {
+        btn.classList.add('border-emerald-500/60', 'bg-emerald-950/70', 'text-emerald-300');
+        btn.textContent = 'Sensors On';
+      }
+      if (dot) {
+        dot.classList.remove('bg-amber-400');
+        dot.classList.add('bg-emerald-400');
+      }
+      setArStatus('Point at a star & use offset or Align to calibrate');
+    }
+
+    function stopArSensors() {
+      if (arOrientationHandler && arOrientationEventName) {
+        window.removeEventListener(arOrientationEventName, arOrientationHandler, true);
+      }
+      arOrientationHandler = null;
+      arOrientationEventName = null;
+      arSensorsActive = false;
+      arHasSensorReading = false;
+
+      const btn = document.getElementById('btnArSensors');
+      const dot = document.getElementById('skyArModeDot');
+      if (btn) {
+        btn.classList.remove('border-emerald-500/60', 'bg-emerald-950/70', 'text-emerald-300');
+        btn.textContent = 'Sensors';
+      }
+      if (dot) {
+        dot.classList.remove('bg-emerald-400');
+        dot.classList.add('bg-amber-400');
+      }
+    }
+
+    function openSkyArModal(initialTargetId = '') {
+      const modal = document.getElementById('skyArModal');
+      if (!modal) return;
+      const wasOpen = modal.classList.contains('flex');
+
+      populateArTargetSelect();
+      setArAzOffset(arAzOffset);
+      arMountMode = 'camera';
+      applyArMountModeUi();
+
+      arTargetId = initialTargetId || '';
+      const sel = document.getElementById('skyArTargetSelect');
+      if (sel) sel.value = arTargetId;
+      updateArAlignTargetBtn();
+
+      // Aim at target initially (or south sky) so user sees something meaningful right away
+      const obsDate = getArObservationDate();
+      if (arTargetId) {
+        const t = TARGETS.find(x => x.id === arTargetId);
+        if (t) {
+          const aa = getAltAz(t.ra, t.dec, obsDate);
+          arCenterAz = aa.az;
+          arCenterAlt = Math.max(-15, Math.min(85, aa.alt));
+        }
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      if (!arRafId) {
+        arRafId = requestAnimationFrame(renderSkyArFrame);
+      }
+
+      if (!wasOpen) {
+        history.pushState({ modal: 'skyArModal' }, '');
+        arModalHistoryPushed = true;
+      }
+    }
+
+    function closeSkyArModal(fromPopState = false) {
+      const modal = document.getElementById('skyArModal');
+      if (!modal || !modal.classList.contains('flex')) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+
+      stopArCamera();
+      stopArSensors();
+      if (arRafId) {
+        cancelAnimationFrame(arRafId);
+        arRafId = null;
+      }
+
+      if (fromPopState) {
+        arModalHistoryPushed = false;
+      } else if (arModalHistoryPushed) {
+        arModalHistoryPushed = false;
+        history.back();
+      }
+    }
+
     function renderChecklist(containerId, steps, storageKey) {
       const container = document.getElementById(containerId);
       if (!container) return;
@@ -3037,21 +4146,28 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // Night Vision (with active visual ring + localStorage persistence)
+      // Night Vision (with active visual ring + localStorage persistence, synced across header & Sky AR)
       const btnNightVision = document.getElementById('btnNightVision');
+      const btnArNightVision = document.getElementById('btnArNightVision');
       function applyNightVision(enabled) {
-        document.body.classList.toggle('night-vision', enabled);
-        btnNightVision.classList.toggle('ring-2', enabled);
-        btnNightVision.classList.toggle('ring-rose-500', enabled);
+        document.documentElement.classList.toggle('night-vision', enabled);
+        [btnNightVision, btnArNightVision].forEach(btn => {
+          if (!btn) return;
+          btn.classList.toggle('ring-2', enabled);
+          btn.classList.toggle('ring-rose-500', enabled);
+          btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+        });
+      }
+      function toggleNightVision() {
+        const next = !document.documentElement.classList.contains('night-vision');
+        applyNightVision(next);
+        try { localStorage.setItem('rok135_night_vision', next ? '1' : '0'); } catch (e) {}
       }
       try {
         if (localStorage.getItem('rok135_night_vision') === '1') applyNightVision(true);
       } catch (e) {}
-      btnNightVision.addEventListener('click', () => {
-        const next = !document.body.classList.contains('night-vision');
-        applyNightVision(next);
-        try { localStorage.setItem('rok135_night_vision', next ? '1' : '0'); } catch (e) {}
-      });
+      btnNightVision.addEventListener('click', toggleNightVision);
+      if (btnArNightVision) btnArNightVision.addEventListener('click', toggleNightVision);
 
       // Refresh
       document.getElementById('btnRefresh').addEventListener('click', () => fetchWeather());
@@ -3151,6 +4267,120 @@
         }
       });
 
+      // AR Sky Finder Overlay
+      document.getElementById('btnOpenSkyAr').addEventListener('click', () => openSkyArModal());
+      document.getElementById('btnModalArFind').addEventListener('click', () => {
+        const tId = currentModalTargetId || '';
+        const tModal = document.getElementById('targetModal');
+        if (tModal) {
+          tModal.classList.add('hidden');
+          tModal.classList.remove('flex');
+        }
+        targetModalHistoryPushed = false;
+        document.body.style.overflow = '';
+        openSkyArModal(tId);
+      });
+      document.getElementById('btnArClose').addEventListener('click', () => closeSkyArModal());
+      document.getElementById('btnArCamera').addEventListener('click', () => toggleArCamera());
+      document.getElementById('btnArSensors').addEventListener('click', () => toggleArSensors());
+      document.getElementById('btnArMountMode').addEventListener('click', () => {
+        const idx = AR_MOUNT_MODES.findIndex(m => m.id === arMountMode);
+        const next = AR_MOUNT_MODES[(idx + 1) % AR_MOUNT_MODES.length];
+        arMountMode = next.id;
+        applyArMountModeUi();
+        if (arMountMode !== 'camera' && arStream) {
+          stopArCamera();
+        }
+        setArStatus(next.hint, 4500);
+        if (!arSensorsActive && arMountMode !== 'camera') {
+          toggleArSensors();
+        }
+      });
+      document.getElementById('btnArReticleOrient').addEventListener('click', (e) => {
+        arReticlePortrait = !arReticlePortrait;
+        e.currentTarget.textContent = arReticlePortrait ? '2:3' : '3:2';
+      });
+      document.getElementById('skyArTargetSelect').addEventListener('change', (e) => {
+        arTargetId = e.target.value;
+        updateArAlignTargetBtn();
+        if (arTargetId && !arSensorsActive) {
+          alignArToObject('target');
+        }
+      });
+      document.querySelectorAll('.ar-time-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          arTimeMode = btn.dataset.arTime;
+          document.querySelectorAll('.ar-time-btn').forEach(b => {
+            const active = b.dataset.arTime === arTimeMode;
+            b.className = active
+              ? 'ar-time-btn rounded-lg bg-sky-500/25 px-2 py-1 text-[10px] font-semibold text-sky-200'
+              : 'ar-time-btn rounded-lg px-2 py-1 text-[10px] font-medium text-slate-400 hover:text-white';
+          });
+        });
+      });
+      document.getElementById('btnArZoomIn').addEventListener('click', () => {
+        arFovYDeg = Math.max(20, arFovYDeg - 10);
+      });
+      document.getElementById('btnArZoomOut').addEventListener('click', () => {
+        arFovYDeg = Math.min(90, arFovYDeg + 10);
+      });
+      document.getElementById('skyArOffsetSlider').addEventListener('input', (e) => {
+        setArAzOffset(Number(e.target.value));
+      });
+      document.querySelectorAll('[data-az-nudge]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setArAzOffset(arAzOffset + Number(btn.dataset.azNudge));
+        });
+      });
+      document.getElementById('btnArOffsetReset').addEventListener('click', () => {
+        setArAzOffset(0);
+        setArStatus('Compass offset reset to 0°');
+      });
+      document.getElementById('btnArCalToggle').addEventListener('click', (e) => {
+        const panel = document.getElementById('skyArCalControls');
+        if (!panel) return;
+        const hide = !panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', hide);
+        e.currentTarget.textContent = hide ? 'Calibrate' : 'Hide';
+      });
+      document.querySelectorAll('[data-ar-align]').forEach(btn => {
+        btn.addEventListener('click', () => alignArToObject(btn.dataset.arAlign));
+      });
+      document.getElementById('btnArAlignTarget').addEventListener('click', () => alignArToObject('target'));
+
+      // Drag on canvas: pans sky in manual mode, or rotates compass offset in Sensors mode
+      const skyArCanvas = document.getElementById('skyArCanvas');
+      let arDragStartOffset = 0;
+      skyArCanvas.addEventListener('pointerdown', (e) => {
+        arDragActive = true;
+        arDragStartX = e.clientX;
+        arDragStartY = e.clientY;
+        arDragStartAz = arCenterAz;
+        arDragStartAlt = arCenterAlt;
+        arDragStartOffset = arAzOffset;
+        skyArCanvas.setPointerCapture(e.pointerId);
+      });
+      skyArCanvas.addEventListener('pointermove', (e) => {
+        if (!arDragActive) return;
+        const rect = skyArCanvas.getBoundingClientRect();
+        const degPerPx = arFovYDeg / Math.max(120, rect.height);
+        const dx = e.clientX - arDragStartX;
+        const dy = e.clientY - arDragStartY;
+        if (arSensorsActive && arHasSensorReading) {
+          setArAzOffset(arDragStartOffset - dx * degPerPx);
+        } else {
+          arCenterAz = normalizeAzDeg(arDragStartAz - dx * degPerPx);
+          arCenterAlt = Math.max(-25, Math.min(89, arDragStartAlt + dy * degPerPx));
+        }
+      });
+      const endArDrag = () => { arDragActive = false; };
+      skyArCanvas.addEventListener('pointerup', endArDrag);
+      skyArCanvas.addEventListener('pointercancel', endArDrag);
+      skyArCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        arFovYDeg = Math.max(20, Math.min(90, arFovYDeg + (e.deltaY > 0 ? 5 : -5)));
+      }, { passive: false });
+
       // Modal close (button, backdrop, Escape key, and browser/device back button)
       document.getElementById('modalClose').addEventListener('click', () => closeTargetModal());
       document.getElementById('targetModal').addEventListener('click', (e) => {
@@ -3160,6 +4390,7 @@
         if (e.key === 'Escape') {
           closeTargetModal();
           closeSearchModal();
+          closeSkyArModal();
           closeInstallModal();
           return;
         }
@@ -3168,12 +4399,18 @@
         const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
         if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey)) {
           const targetModal = document.getElementById('targetModal');
-          if (targetModal && targetModal.classList.contains('flex')) return;
+          const skyArModal = document.getElementById('skyArModal');
+          if ((targetModal && targetModal.classList.contains('flex')) || (skyArModal && skyArModal.classList.contains('flex'))) return;
           e.preventDefault();
           openSearchModal();
         }
       });
       window.addEventListener('popstate', () => {
+        const skyArModal = document.getElementById('skyArModal');
+        if (skyArModal && skyArModal.classList.contains('flex')) {
+          closeSkyArModal(true);
+          return;
+        }
         const targetModal = document.getElementById('targetModal');
         if (targetModal && targetModal.classList.contains('flex')) {
           closeTargetModal(true);
