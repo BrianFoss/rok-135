@@ -243,8 +243,8 @@
         <div id="detailHours" class="no-scrollbar flex gap-2.5 overflow-x-auto pb-1"></div>
       </section>
 
-      <!-- Target Filter Bar (Bottom for Thumb Access) -->
-      <div class="flex justify-center pt-1 pb-2">
+      <!-- Target Filter & Search Bar (Bottom for Thumb Access) -->
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-1 pb-2">
         <div class="inline-flex items-center gap-1 rounded-2xl border border-slate-800 bg-[#10141d] p-1 shadow-lg">
           <button data-filter="all" class="filter-btn rounded-xl bg-sky-500/20 px-4 py-2 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/40 transition sm:text-sm">
             All Targets
@@ -256,6 +256,13 @@
             Wide-Field Gems
           </button>
         </div>
+        <button id="btnSearchTargets" type="button" title="Search targets & best shoot dates (/)" class="inline-flex items-center gap-2 rounded-2xl border border-sky-700/60 bg-[#10141d] px-4 py-2.5 text-xs font-semibold text-sky-300 shadow-lg ring-1 ring-sky-500/20 transition hover:bg-sky-950/50 active:scale-[0.98] sm:text-sm">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <span>Target Search</span>
+        </button>
       </div>
     </main>
 
@@ -433,6 +440,56 @@
         </div>
         <p id="modalHopText" class="mb-3 text-xs leading-relaxed text-slate-200"></p>
         <div id="modalHopSvg" class="overflow-hidden rounded-xl border border-slate-800/90 bg-[#070a10] p-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TARGET SEARCH & BEST SHOOT WINDOW DRAWER ===================== -->
+  <div id="targetSearchModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="searchDrawerTitle">
+    <div id="targetSearchCard" class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-700/80 bg-[#10141d] shadow-2xl sm:rounded-3xl">
+      <!-- Fixed Drawer Header -->
+      <div class="shrink-0 border-b border-slate-800/80 px-4 pt-3 pb-3 sm:px-6 sm:pt-5 sm:pb-4">
+        <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-700 sm:hidden"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="rounded-md bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">Shoot Window Finder</span>
+            <h2 id="searchDrawerTitle" class="mt-1 text-lg font-bold text-white sm:text-xl">Find Best Dates for a Target</h2>
+          </div>
+          <button id="searchModalClose" aria-label="Close target search" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-slate-300 transition hover:bg-slate-700 hover:text-white">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Search Input Bar -->
+        <div id="searchBarWrap" class="mt-3">
+          <div class="relative flex items-center">
+            <svg class="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="targetSearchInput" type="search" autocomplete="off" spellcheck="false"
+              placeholder="Search name, catalog (M31, NGC 7000), constellation, type…"
+              class="w-full rounded-xl border border-slate-700/80 bg-[#080b12] py-2.5 pl-10 pr-9 text-sm text-white placeholder-slate-500 transition focus:border-sky-500/70 focus:outline-none focus:ring-2 focus:ring-sky-500/20" />
+            <button id="targetSearchClear" type="button" aria-label="Clear search" class="absolute right-2.5 hidden h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-slate-400 transition hover:bg-slate-700 hover:text-white">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <!-- Quick category filter pills -->
+          <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <button type="button" data-search-cat="all" class="search-cat-btn rounded-lg bg-sky-500/20 px-2.5 py-1 text-[11px] font-semibold text-sky-300 ring-1 ring-sky-500/40 transition">All Targets</button>
+            <button type="button" data-search-cat="filler" class="search-cat-btn rounded-lg bg-slate-800/70 px-2.5 py-1 text-[11px] font-medium text-slate-400 transition hover:text-slate-200">Frame-Fillers</button>
+            <button type="button" data-search-cat="gem" class="search-cat-btn rounded-lg bg-slate-800/70 px-2.5 py-1 text-[11px] font-medium text-slate-400 transition hover:text-slate-200">Wide-Field Gems</button>
+            <span id="searchResultCount" class="ml-auto font-mono text-[10px] text-slate-500"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scrollable Drawer Body -->
+      <div id="searchDrawerBody" class="flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4">
+        <!-- Results List View -->
+        <div id="searchResultsList" class="space-y-2"></div>
+        <!-- Selected Target Best Date Range View -->
+        <div id="searchTargetDetail" class="hidden space-y-4"></div>
       </div>
     </div>
   </div>
@@ -1645,6 +1702,7 @@
           weatherByDate = freshWeather;
           weatherUpdatedAt = Date.now();
           weatherFromCache = false;
+          invalidateTargetWindowCache();
           saveCachedWeather();
         }
       } catch (err) {
@@ -2330,6 +2388,493 @@
       }
     }
 
+    // =========================================================
+    // 6B. TARGET SEARCH & BEST SHOOT WINDOW FINDER
+    // =========================================================
+    let searchModalHistoryPushed = false;
+    let searchCategoryFilter = 'all';
+    let searchSelectedTargetId = null;
+    const targetWindowCache = new Map();
+
+    function formatShortDate(d, includeYear = false) {
+      const opts = { month: 'short', day: 'numeric', timeZone: 'UTC' };
+      if (includeYear) opts.year = 'numeric';
+      return d.toLocaleDateString('en-US', opts);
+    }
+
+    function formatDateRange(startDate, endDate) {
+      const sameYear = startDate.getUTCFullYear() === endDate.getUTCFullYear();
+      const thisYear = getSiteTodayUTC().getUTCFullYear();
+      const showEndYear = endDate.getUTCFullYear() !== thisYear || !sameYear;
+      if (startDate.getTime() === endDate.getTime()) {
+        return formatShortDate(startDate, endDate.getUTCFullYear() !== thisYear);
+      }
+      return `${formatShortDate(startDate, !sameYear)} – ${formatShortDate(endDate, showEndYear)}`;
+    }
+
+    function computeTargetWindows(target, lookaheadDays = 365) {
+      const cacheKey = `${target.id}_${lookaheadDays}_${getDateKey(getSiteTodayUTC())}`;
+      if (targetWindowCache.has(cacheKey)) {
+        return targetWindowCache.get(cacheKey);
+      }
+
+      const isEmission = target.type.toLowerCase().includes('emission') || target.type.toLowerCase().includes('supernova');
+      const isSouthern = target.dec < -5;
+      const altMin = isSouthern ? 22 : 40;
+      const transitMax = isSouthern ? 1.85 : 2.25;
+      const maxCulmination = 90 - Math.abs(LAT - target.dec);
+
+      const daily = [];
+      const windows = [];
+      let cur = null;
+
+      for (let idx = 0; idx < lookaheadDays; idx++) {
+        const d = getSiteDayUTC(idx);
+        const stats = getTargetSeasonStats(target, d);
+        const moon = getMoonPhaseInfo(siteWallTimeToDate(d, 24));
+        const moonIdeal = isEmission || moon.illum <= 35;
+        const inSeason = stats.transitOffsetHours <= transitMax && stats.alt >= altMin;
+        const ideal = inSeason && moonIdeal;
+
+        const transitScore = Math.max(0, 1 - stats.transitOffsetHours / 6);
+        const altSpan = Math.max(10, maxCulmination - altMin + 15);
+        const altScore = Math.max(0, Math.min(1, (stats.alt - (altMin - 15)) / altSpan));
+        const moonFactor = isEmission ? (1 - moon.illum * 0.0012) : (moon.illum <= 35 ? 1 - (moon.illum / 35) * 0.18 : 0.25);
+        const score = Math.round(Math.max(0, Math.min(100, (transitScore * 0.58 + altScore * 0.42) * moonFactor * 100)));
+
+        const wx = weatherByDate[getDateKey(d)];
+        daily.push({ idx, date: d, alt: stats.alt, transitOffset: stats.transitOffsetHours, moonIllum: moon.illum, moonLabel: moon.label, inSeason, ideal, score, wxCloud: wx ? wx.nightCloud : null });
+
+        if (ideal) {
+          if (!cur) {
+            cur = {
+              startIdx: idx,
+              endIdx: idx,
+              startDate: d,
+              endDate: d,
+              nights: 1,
+              peakIdx: idx,
+              peakAlt: stats.alt,
+              peakScore: score,
+              bestNightMoonIllum: moon.illum,
+              bestNightMoonLabel: moon.label,
+              bestNightTransitOffset: stats.transitOffsetHours,
+              minMoonIllum: moon.illum,
+              maxMoonIllum: moon.illum,
+              sumScore: score,
+              bestWxCloud: wx ? wx.nightCloud : null,
+              bestWxIdx: wx ? idx : null
+            };
+          } else {
+            cur.endIdx = idx;
+            cur.endDate = d;
+            cur.nights++;
+            cur.sumScore += score;
+            if (moon.illum < cur.minMoonIllum) cur.minMoonIllum = moon.illum;
+            if (moon.illum > cur.maxMoonIllum) cur.maxMoonIllum = moon.illum;
+            const betterPeak = score > cur.peakScore || (score === cur.peakScore && stats.transitOffsetHours < cur.bestNightTransitOffset);
+            if (betterPeak) {
+              cur.peakIdx = idx;
+              cur.peakAlt = stats.alt;
+              cur.peakScore = score;
+              cur.bestNightMoonIllum = moon.illum;
+              cur.bestNightMoonLabel = moon.label;
+              cur.bestNightTransitOffset = stats.transitOffsetHours;
+            }
+            if (wx && (cur.bestWxCloud === null || wx.nightCloud < cur.bestWxCloud)) {
+              cur.bestWxCloud = wx.nightCloud;
+              cur.bestWxIdx = idx;
+            }
+          }
+        } else if (cur) {
+          cur.avgScore = Math.round(cur.sumScore / cur.nights);
+          cur.isCurrent = cur.startIdx === 0;
+          windows.push(cur);
+          cur = null;
+        }
+      }
+      if (cur) {
+        cur.avgScore = Math.round(cur.sumScore / cur.nights);
+        cur.isCurrent = cur.startIdx === 0;
+        windows.push(cur);
+      }
+
+      // Rank windows by peak quality & usable duration
+      const ranked = [...windows].sort((a, b) => {
+        const aRank = a.peakScore + Math.min(a.nights, 12) * 0.65;
+        const bRank = b.peakScore + Math.min(b.nights, 12) * 0.65;
+        return bRank - aRank || a.startIdx - b.startIdx;
+      });
+      const bestWindow = ranked[0] || null;
+      const currentWindow = windows.find(w => w.isCurrent) || null;
+      const isIdealTonight = !!daily[0] && daily[0].ideal;
+
+      const result = {
+        isEmission,
+        isSouthern,
+        altMin,
+        transitMax,
+        daily,
+        windows,
+        bestWindow,
+        currentWindow,
+        isIdealTonight
+      };
+      targetWindowCache.set(cacheKey, result);
+      return result;
+    }
+
+    function invalidateTargetWindowCache() {
+      targetWindowCache.clear();
+    }
+
+    function renderYearlyWindowChartSVG(analysis) {
+      const daily = analysis.daily;
+      const w = 600;
+      const h = 112;
+      const padL = 6;
+      const padR = 6;
+      const padT = 10;
+      const padB = 22;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const step = plotW / daily.length;
+      const barW = Math.max(1.2, step - 0.15);
+
+      const bars = [];
+      const monthLabels = [];
+      let prevMonth = -1;
+
+      for (let i = 0; i < daily.length; i++) {
+        const day = daily[i];
+        const x = padL + i * step;
+        const barH = Math.max(3, (day.score / 100) * plotH);
+        const y = padT + plotH - barH;
+        const fill = day.ideal ? '#34d399' : (day.inSeason ? '#38bdf8' : '#1e293b');
+        const opacity = day.ideal ? '0.92' : (day.inSeason ? '0.52' : '0.75');
+        bars.push(`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${barW.toFixed(2)}" height="${barH.toFixed(2)}" rx="0.6" fill="${fill}" opacity="${opacity}" data-jump-day="${day.idx}" class="cursor-pointer hover:opacity-100"><title>${escapeHtml(formatShortDate(day.date, true))} · ${day.alt}° peak · Moon ${day.moonIllum}%${day.ideal ? ' · Ideal' : (day.inSeason ? ' · Bright Moon' : '')}</title></rect>`);
+
+        const m = day.date.getUTCMonth();
+        if (m !== prevMonth) {
+          prevMonth = m;
+          const mLabel = day.date.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+          if (i < daily.length - 12) {
+            monthLabels.push(`<text x="${(x + 2).toFixed(1)}" y="${h - 6}" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">${mLabel}</text>`);
+          }
+          if (i > 0) {
+            monthLabels.push(`<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#1e293b" stroke-width="0.7" stroke-dasharray="2 2"/>`);
+          }
+        }
+      }
+
+      // Today marker
+      const todayLine = `<line x1="${(padL + 0.5).toFixed(1)}" y1="${padT - 3}" x2="${(padL + 0.5).toFixed(1)}" y2="${padT + plotH + 2}" stroke="#f8fafc" stroke-width="1.4" opacity="0.85"/>`;
+
+      // Highlight best window span subtly at top
+      let bestBracket = '';
+      if (analysis.bestWindow) {
+        const bx1 = padL + analysis.bestWindow.startIdx * step;
+        const bx2 = padL + (analysis.bestWindow.endIdx + 1) * step;
+        bestBracket = `<rect x="${bx1.toFixed(1)}" y="${padT - 5}" width="${Math.max(3, bx2 - bx1).toFixed(1)}" height="3" rx="1.5" fill="#34d399"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="block h-auto w-full" role="img" aria-label="12-month target shootability chart">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#334155" stroke-width="0.8"/>
+          ${monthLabels.join('')}
+          ${bars.join('')}
+          ${bestBracket}
+          ${todayLine}
+        </svg>
+      `;
+    }
+
+    function jumpToTimelineDay(dayIdx) {
+      closeSearchModal();
+      switchTab('timeline');
+      const clampedIdx = Math.max(0, Math.min(TOTAL_DAYS - 1, dayIdx));
+      selectDay(clampedIdx);
+      const scroller = document.getElementById('timelineScroll');
+      if (scroller) {
+        scroller.scrollTo({ left: Math.max(0, (clampedIdx - 1) * DAY_WIDTH), behavior: 'smooth' });
+      }
+    }
+
+    function renderSearchResults() {
+      const listEl = document.getElementById('searchResultsList');
+      const detailEl = document.getElementById('searchTargetDetail');
+      const barWrap = document.getElementById('searchBarWrap');
+      const countEl = document.getElementById('searchResultCount');
+      const inputEl = document.getElementById('targetSearchInput');
+      const clearBtn = document.getElementById('targetSearchClear');
+      if (!listEl || !detailEl || !barWrap) return;
+
+      searchSelectedTargetId = null;
+      barWrap.classList.remove('hidden');
+      detailEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
+
+      const query = (inputEl ? inputEl.value : '').trim().toLowerCase();
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !query);
+        clearBtn.classList.toggle('flex', !!query);
+      }
+
+      const matches = TARGETS.filter(t => {
+        if (searchCategoryFilter !== 'all' && t.category !== searchCategoryFilter) return false;
+        if (!query) return true;
+        const haystack = `${t.name} ${t.catalog} ${t.constellation} ${t.type} ${t.category === 'gem' ? 'wide-field gem' : 'frame-filler'}`.toLowerCase();
+        return query.split(/\s+/).every(tok => haystack.includes(tok));
+      }).map(t => ({
+        target: t,
+        analysis: computeTargetWindows(t)
+      })).sort((a, b) => {
+        // Show currently shootable targets first, then soonest best window
+        if (a.analysis.isIdealTonight !== b.analysis.isIdealTonight) {
+          return a.analysis.isIdealTonight ? -1 : 1;
+        }
+        const aStart = a.analysis.bestWindow ? a.analysis.bestWindow.startIdx : 999;
+        const bStart = b.analysis.bestWindow ? b.analysis.bestWindow.startIdx : 999;
+        return aStart - bStart;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${matches.length} target${matches.length === 1 ? '' : 's'}`;
+      }
+
+      if (!matches.length) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-slate-800/80 bg-[#0b0f17] p-6 text-center">
+            <div class="text-sm font-semibold text-slate-300">No targets match “${escapeHtml(query)}”</div>
+            <p class="mt-1 text-xs text-slate-500">Try a Messier/NGC/IC number (e.g. M31, NGC 7000), constellation (Orion, Cygnus), or type (galaxy, emission).</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = matches.map(({ target: t, analysis }) => {
+        const bw = analysis.bestWindow;
+        const catPill = t.category === 'gem'
+          ? '<span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-300">Gem</span>'
+          : '<span class="rounded bg-sky-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-sky-300">Filler</span>';
+        const nowPill = analysis.isIdealTonight
+          ? '<span class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">In Window Now</span>'
+          : '';
+        const rangeText = bw
+          ? `<span class="font-mono text-emerald-300/95">${escapeHtml(formatDateRange(bw.startDate, bw.endDate))}</span> <span class="text-slate-500">·</span> <span class="text-slate-400">Peak ${bw.peakAlt}°</span>`
+          : '<span class="text-slate-500">No ideal window in next 365 days</span>';
+
+        return `
+          <button type="button" data-select-target="${t.id}" class="group flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-[#0b0f17] px-3.5 py-3 text-left transition hover:border-sky-500/50 hover:bg-[#101725] active:scale-[0.99]">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="truncate text-sm font-semibold text-white group-hover:text-sky-200">${escapeHtml(t.name)}</span>
+                ${catPill}
+                ${nowPill}
+              </div>
+              <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400">
+                <span class="font-mono text-slate-300">${escapeHtml(t.catalog)}</span>
+                <span>·</span>
+                <span>${escapeHtml(t.constellation)}</span>
+                <span>·</span>
+                <span>${escapeHtml(t.type)}</span>
+              </div>
+              <div class="mt-1.5 text-[11px]">
+                <span class="text-slate-500">Best range: </span>${rangeText}
+              </div>
+            </div>
+            <svg class="h-4 w-4 shrink-0 text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSearchTargetDetail(targetId) {
+      const target = TARGETS.find(t => t.id === targetId);
+      if (!target) return;
+
+      const listEl = document.getElementById('searchResultsList');
+      const detailEl = document.getElementById('searchTargetDetail');
+      const barWrap = document.getElementById('searchBarWrap');
+      const bodyEl = document.getElementById('searchDrawerBody');
+      if (!listEl || !detailEl || !barWrap) return;
+
+      searchSelectedTargetId = targetId;
+      barWrap.classList.add('hidden');
+      listEl.classList.add('hidden');
+      detailEl.classList.remove('hidden');
+      if (bodyEl) bodyEl.scrollTop = 0;
+
+      const analysis = computeTargetWindows(target);
+      const bw = analysis.bestWindow;
+      const catBadge = target.category === 'gem'
+        ? '<span class="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">WIDE-FIELD GEM</span>'
+        : '<span class="rounded-md bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">FRAME-FILLER</span>';
+      const moonPolicyBadge = analysis.isEmission
+        ? '<span class="rounded-md border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[10px] font-medium text-violet-300">Moon-tolerant (Emission / SNR)</span>'
+        : '<span class="rounded-md border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-300">Needs dark moon (≤ 35%)</span>';
+
+      const heroHtml = bw ? `
+        <div class="rounded-2xl border border-emerald-500/35 bg-gradient-to-br from-emerald-950/35 via-[#0c1320] to-[#0b1019] p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              ${bw.isCurrent ? 'Best Window · Active Now' : 'Best Upcoming Date Range'}
+            </span>
+            <span class="font-mono text-xs text-emerald-200/90">${bw.nights} night${bw.nights === 1 ? '' : 's'}</span>
+          </div>
+          <div class="mt-2 text-xl font-bold tracking-tight text-white sm:text-2xl">
+            ${escapeHtml(formatDateRange(bw.startDate, bw.endDate))}
+          </div>
+          <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-300">
+            <div><span class="text-slate-500">Peak night:</span> <span class="font-mono text-white">${escapeHtml(formatShortDate(getSiteDayUTC(bw.peakIdx), true))}</span></div>
+            <div><span class="text-slate-500">Max alt:</span> <span class="font-mono text-emerald-300">${bw.peakAlt}°</span></div>
+            <div><span class="text-slate-500">Moon:</span> <span class="font-mono text-slate-200">${bw.minMoonIllum === bw.maxMoonIllum ? `${bw.minMoonIllum}%` : `${bw.minMoonIllum}%–${bw.maxMoonIllum}%`}</span></div>
+            ${bw.bestWxCloud !== null ? `<div><span class="text-slate-500">Forecast best:</span> <span class="font-mono ${getCloudClass(bw.bestWxCloud)}">${bw.bestWxCloud}% clouds</span></div>` : ''}
+          </div>
+          <div class="mt-3.5 flex flex-wrap gap-2">
+            <button type="button" data-jump-day="${bw.peakIdx}" class="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400 active:scale-[0.98] sm:flex-none">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Jump to Peak Night
+            </button>
+            <button type="button" data-open-target-modal="${target.id}" data-modal-day="${bw.peakIdx}" class="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2 text-xs font-semibold text-slate-100 transition hover:bg-slate-700 active:scale-[0.98] sm:flex-none">
+              Open Target Details
+            </button>
+          </div>
+        </div>
+      ` : `
+        <div class="rounded-2xl border border-slate-800 bg-[#0b0f17] p-4 text-center">
+          <div class="text-sm font-semibold text-slate-300">No ideal shoot window found in the next 365 days</div>
+          <p class="mt-1 text-xs text-slate-500">Check the 12-month visibility chart below to pick the highest-altitude night.</p>
+        </div>
+      `;
+
+      // Upcoming windows list (prioritize chronological order, max 6)
+      const windowsToShow = analysis.windows.slice(0, 6);
+      const windowsHtml = windowsToShow.length ? windowsToShow.map(w => {
+        const isBest = bw && w.startIdx === bw.startIdx;
+        const badges = [];
+        if (w.isCurrent) badges.push('<span class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-300">Now</span>');
+        if (isBest) badges.push('<span class="rounded-full border border-sky-500/40 bg-sky-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-sky-300">Best</span>');
+        if (w.bestWxCloud !== null && w.bestWxCloud < 30) {
+          badges.push(`<span class="rounded-full border border-emerald-500/30 bg-emerald-950/50 px-1.5 py-0.5 font-mono text-[9px] text-emerald-300">${w.bestWxCloud}% cloud</span>`);
+        }
+
+        return `
+          <div class="flex items-center justify-between gap-3 rounded-xl border ${isBest ? 'border-emerald-500/35 bg-emerald-950/15' : 'border-slate-800/80 bg-[#0b0f17]'} px-3 py-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-semibold text-white sm:text-sm">${escapeHtml(formatDateRange(w.startDate, w.endDate))}</span>
+                ${badges.join('')}
+              </div>
+              <div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-400">
+                <span>${w.nights} night${w.nights === 1 ? '' : 's'}</span>
+                <span>·</span>
+                <span>Peak <span class="font-mono text-slate-200">${w.peakAlt}°</span> on ${escapeHtml(formatShortDate(getSiteDayUTC(w.peakIdx)))}</span>
+                <span>·</span>
+                <span>Moon ${w.bestNightMoonIllum}%</span>
+              </div>
+            </div>
+            <button type="button" data-jump-day="${w.peakIdx}" class="shrink-0 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-[11px] font-semibold text-sky-300 transition hover:border-sky-500/50 hover:bg-slate-700">
+              Jump
+            </button>
+          </div>
+        `;
+      }).join('') : '<div class="rounded-xl border border-slate-800/80 bg-[#0b0f17] p-3 text-xs text-slate-400">No contiguous ideal windows found.</div>';
+
+      detailEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="btnBackToSearchList" class="inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-800/60 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:bg-slate-700/80 hover:text-white">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            All targets
+          </button>
+          <span class="font-mono text-[11px] text-slate-400">${escapeHtml(target.constellation)} · ${escapeHtml(target.size)}</span>
+        </div>
+
+        <div>
+          <div class="mb-1.5 flex flex-wrap items-center gap-1.5">
+            ${catBadge}
+            <span class="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-300">${escapeHtml(target.catalog)}</span>
+            ${moonPolicyBadge}
+          </div>
+          <h3 class="text-xl font-bold text-white sm:text-2xl">${escapeHtml(target.name)}</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-400">${escapeHtml(target.desc)}</p>
+        </div>
+
+        ${heroHtml}
+
+        <!-- 12-Month Shootability Timeline -->
+        <div class="rounded-2xl border border-slate-800/80 bg-[#0b0f17] p-3.5">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-semibold text-white">Next 12 Months Shootability</div>
+            <div class="flex items-center gap-2.5 text-[10px] text-slate-400">
+              <span class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-sm bg-emerald-400"></span>Ideal</span>
+              <span class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-sm bg-sky-400/70"></span>Bright moon</span>
+              <span class="flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-sm bg-slate-700"></span>Out of season</span>
+            </div>
+          </div>
+          <div class="overflow-hidden rounded-xl border border-slate-800/80 bg-[#070a10] p-2">
+            ${renderYearlyWindowChartSVG(analysis)}
+          </div>
+          <p class="mt-1.5 text-[10px] text-slate-500">
+            Tap any bar to jump to that night on the timeline. Scored for Granby, CO (Alt ≥ ${analysis.altMin}°, transit within ±${analysis.transitMax}h of midnight${analysis.isEmission ? ', all moon phases' : ', moon ≤ 35%'}).
+          </p>
+        </div>
+
+        <!-- Upcoming Windows -->
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Upcoming Shoot Windows</h4>
+            <span class="font-mono text-[10px] text-slate-500">${analysis.windows.length} total in 12 mo</span>
+          </div>
+          <div class="space-y-2">
+            ${windowsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function openSearchModal(initialTargetId = null) {
+      const modal = document.getElementById('targetSearchModal');
+      if (!modal) return;
+      const wasOpen = modal.classList.contains('flex');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      if (initialTargetId) {
+        renderSearchTargetDetail(initialTargetId);
+      } else {
+        renderSearchResults();
+        const inputEl = document.getElementById('targetSearchInput');
+        if (inputEl) {
+          setTimeout(() => inputEl.focus(), 60);
+        }
+      }
+
+      if (!wasOpen) {
+        history.pushState({ modal: 'targetSearchModal' }, '');
+        searchModalHistoryPushed = true;
+      }
+    }
+
+    function closeSearchModal(fromPopState = false) {
+      const modal = document.getElementById('targetSearchModal');
+      if (!modal || !modal.classList.contains('flex')) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+
+      if (fromPopState) {
+        searchModalHistoryPushed = false;
+      } else if (searchModalHistoryPushed) {
+        searchModalHistoryPushed = false;
+        history.back();
+      }
+    }
+
     function renderChecklist(containerId, steps, storageKey) {
       const container = document.getElementById(containerId);
       if (!container) return;
@@ -2550,6 +3095,62 @@
         });
       });
 
+      // Target Search & Best Shoot Window Drawer
+      document.getElementById('btnSearchTargets').addEventListener('click', () => openSearchModal());
+      document.getElementById('searchModalClose').addEventListener('click', () => closeSearchModal());
+      document.getElementById('targetSearchModal').addEventListener('click', (e) => {
+        if (e.target.id === 'targetSearchModal') closeSearchModal();
+      });
+      document.getElementById('targetSearchInput').addEventListener('input', () => renderSearchResults());
+      document.getElementById('targetSearchClear').addEventListener('click', () => {
+        const inputEl = document.getElementById('targetSearchInput');
+        inputEl.value = '';
+        renderSearchResults();
+        inputEl.focus();
+      });
+      document.querySelectorAll('.search-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          searchCategoryFilter = btn.dataset.searchCat;
+          document.querySelectorAll('.search-cat-btn').forEach(b => {
+            const active = b.dataset.searchCat === searchCategoryFilter;
+            b.className = active
+              ? 'search-cat-btn rounded-lg bg-sky-500/20 px-2.5 py-1 text-[11px] font-semibold text-sky-300 ring-1 ring-sky-500/40 transition'
+              : 'search-cat-btn rounded-lg bg-slate-800/70 px-2.5 py-1 text-[11px] font-medium text-slate-400 transition hover:text-slate-200';
+          });
+          renderSearchResults();
+        });
+      });
+      document.getElementById('searchDrawerBody').addEventListener('click', (e) => {
+        const selectBtn = e.target.closest('[data-select-target]');
+        if (selectBtn) {
+          renderSearchTargetDetail(selectBtn.dataset.selectTarget);
+          return;
+        }
+        if (e.target.closest('#btnBackToSearchList')) {
+          renderSearchResults();
+          return;
+        }
+        const openDetailBtn = e.target.closest('[data-open-target-modal]');
+        if (openDetailBtn) {
+          const tId = openDetailBtn.dataset.openTargetModal;
+          const modalDay = Number(openDetailBtn.dataset.modalDay);
+          // Hide search modal directly without history.back() so popstate doesn't race with targetModal
+          const searchModal = document.getElementById('targetSearchModal');
+          if (searchModal) {
+            searchModal.classList.add('hidden');
+            searchModal.classList.remove('flex');
+          }
+          searchModalHistoryPushed = false;
+          document.body.style.overflow = '';
+          openTargetModal(tId, Number.isFinite(modalDay) ? modalDay : selectedDayIdx);
+          return;
+        }
+        const jumpEl = e.target.closest('[data-jump-day]');
+        if (jumpEl) {
+          jumpToTimelineDay(Number(jumpEl.dataset.jumpDay));
+        }
+      });
+
       // Modal close (button, backdrop, Escape key, and browser/device back button)
       document.getElementById('modalClose').addEventListener('click', () => closeTargetModal());
       document.getElementById('targetModal').addEventListener('click', (e) => {
@@ -2558,13 +3159,29 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeTargetModal();
+          closeSearchModal();
           closeInstallModal();
+          return;
+        }
+        // Quick search shortcuts: "/" or Cmd/Ctrl+K
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+        if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey)) {
+          const targetModal = document.getElementById('targetModal');
+          if (targetModal && targetModal.classList.contains('flex')) return;
+          e.preventDefault();
+          openSearchModal();
         }
       });
       window.addEventListener('popstate', () => {
         const targetModal = document.getElementById('targetModal');
         if (targetModal && targetModal.classList.contains('flex')) {
           closeTargetModal(true);
+          return;
+        }
+        const searchModal = document.getElementById('targetSearchModal');
+        if (searchModal && searchModal.classList.contains('flex')) {
+          closeSearchModal(true);
         }
       });
 
