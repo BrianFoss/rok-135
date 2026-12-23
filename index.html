@@ -519,7 +519,7 @@
 
       <!-- Top HUD Overlay -->
       <div class="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 bg-gradient-to-b from-[#04070d]/90 via-[#04070d]/55 to-transparent p-3 sm:p-4">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <!-- Aim Readout -->
           <div class="pointer-events-auto flex items-center gap-2 rounded-xl border border-slate-700/70 bg-[#0b1019]/85 px-2.5 py-1.5 backdrop-blur-md">
             <span id="skyArModeDot" class="inline-block h-2 w-2 rounded-full bg-amber-400"></span>
@@ -527,7 +527,11 @@
           </div>
 
           <!-- Top Right Controls -->
-          <div class="pointer-events-auto flex items-center gap-1.5">
+          <div class="pointer-events-auto flex flex-wrap items-center gap-1.5">
+            <button id="btnArNightVision" type="button" title="Toggle Red Night Vision" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-900/70 bg-rose-950/75 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 backdrop-blur-md transition hover:bg-rose-900/70 active:scale-[0.97]">
+              <span class="inline-block h-2 w-2 rounded-full bg-rose-500"></span>
+              <span>Night Vision</span>
+            </button>
             <button id="btnArCamera" type="button" class="rounded-xl border border-slate-700/80 bg-[#0b1019]/85 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md transition hover:bg-slate-800 active:scale-[0.97]">
               Camera
             </button>
@@ -558,10 +562,6 @@
             <button type="button" data-ar-time="25" class="ar-time-btn rounded-lg px-2 py-1 text-[10px] font-medium text-slate-400 hover:text-white">1a</button>
             <button type="button" data-ar-time="27" class="ar-time-btn rounded-lg px-2 py-1 text-[10px] font-medium text-slate-400 hover:text-white">3a</button>
           </div>
-          <button id="btnArNightVision" type="button" title="Toggle Red Night Vision" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-900/70 bg-rose-950/75 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 backdrop-blur-md transition hover:bg-rose-900/70 active:scale-[0.97]">
-            <span class="inline-block h-2 w-2 rounded-full bg-rose-500"></span>
-            <span>Night Vision</span>
-          </button>
           <span id="skyArStatusMsg" class="hidden rounded-full border border-amber-500/35 bg-amber-950/75 px-2.5 py-0.5 text-[10px] font-medium text-amber-200 backdrop-blur-md"></span>
         </div>
       </div>
