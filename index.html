@@ -57,8 +57,8 @@
         rgba(15, 23, 42, 0.35) 12px
       );
     }
-    /* Red Night Vision filter mode */
-    body.night-vision {
+    /* Red Night Vision filter mode (on html root so position:fixed overlays stay viewport-pinned) */
+    html.night-vision {
       filter: sepia(100%) hue-rotate(-52deg) saturate(380%) brightness(0.68) contrast(1.08);
     }
     .no-scrollbar::-webkit-scrollbar {
@@ -558,6 +558,10 @@
             <button type="button" data-ar-time="25" class="ar-time-btn rounded-lg px-2 py-1 text-[10px] font-medium text-slate-400 hover:text-white">1a</button>
             <button type="button" data-ar-time="27" class="ar-time-btn rounded-lg px-2 py-1 text-[10px] font-medium text-slate-400 hover:text-white">3a</button>
           </div>
+          <button id="btnArNightVision" type="button" title="Toggle Red Night Vision" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-900/70 bg-rose-950/75 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 backdrop-blur-md transition hover:bg-rose-900/70 active:scale-[0.97]">
+            <span class="inline-block h-2 w-2 rounded-full bg-rose-500"></span>
+            <span>Night Vision</span>
+          </button>
           <span id="skyArStatusMsg" class="hidden rounded-full border border-amber-500/35 bg-amber-950/75 px-2.5 py-0.5 text-[10px] font-medium text-amber-200 backdrop-blur-md"></span>
         </div>
       </div>
@@ -4142,21 +4146,28 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // Night Vision (with active visual ring + localStorage persistence)
+      // Night Vision (with active visual ring + localStorage persistence, synced across header & Sky AR)
       const btnNightVision = document.getElementById('btnNightVision');
+      const btnArNightVision = document.getElementById('btnArNightVision');
       function applyNightVision(enabled) {
-        document.body.classList.toggle('night-vision', enabled);
-        btnNightVision.classList.toggle('ring-2', enabled);
-        btnNightVision.classList.toggle('ring-rose-500', enabled);
+        document.documentElement.classList.toggle('night-vision', enabled);
+        [btnNightVision, btnArNightVision].forEach(btn => {
+          if (!btn) return;
+          btn.classList.toggle('ring-2', enabled);
+          btn.classList.toggle('ring-rose-500', enabled);
+          btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+        });
+      }
+      function toggleNightVision() {
+        const next = !document.documentElement.classList.contains('night-vision');
+        applyNightVision(next);
+        try { localStorage.setItem('rok135_night_vision', next ? '1' : '0'); } catch (e) {}
       }
       try {
         if (localStorage.getItem('rok135_night_vision') === '1') applyNightVision(true);
       } catch (e) {}
-      btnNightVision.addEventListener('click', () => {
-        const next = !document.body.classList.contains('night-vision');
-        applyNightVision(next);
-        try { localStorage.setItem('rok135_night_vision', next ? '1' : '0'); } catch (e) {}
-      });
+      btnNightVision.addEventListener('click', toggleNightVision);
+      if (btnArNightVision) btnArNightVision.addEventListener('click', toggleNightVision);
 
       // Refresh
       document.getElementById('btnRefresh').addEventListener('click', () => fetchWeather());
