@@ -534,6 +534,9 @@
             <button id="btnArSensors" type="button" class="rounded-xl border border-slate-700/80 bg-[#0b1019]/85 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md transition hover:bg-slate-800 active:scale-[0.97]">
               Sensors
             </button>
+            <button id="btnArMountMode" type="button" title="Cycle phone mount orientation: Camera / Scope Top / Scope Right / Scope Left (AstroHopper style)" class="rounded-xl border border-slate-700/80 bg-[#0b1019]/85 px-2.5 py-1.5 text-[11px] font-semibold text-violet-200 backdrop-blur-md transition hover:bg-slate-800 active:scale-[0.97]">
+              Cam
+            </button>
             <button id="btnArReticleOrient" type="button" title="Toggle 135mm frame Landscape / Portrait" class="rounded-xl border border-slate-700/80 bg-[#0b1019]/85 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-sky-300 backdrop-blur-md transition hover:bg-slate-800 active:scale-[0.97]">
               3:2
             </button>
@@ -3251,6 +3254,31 @@
     let arAzOffset = 0;
     let arFovYDeg = 55;
     let arReticlePortrait = false;
+    let arMountMode = 'camera'; // 'camera' | 'mount_top' | 'mount_right' | 'mount_left'
+    const AR_MOUNT_MODES = [
+      { id: 'camera', label: 'Cam', hint: 'Camera mode: point rear camera at sky' },
+      { id: 'mount_top', label: 'Scope ↑', hint: 'AstroHopper: lay flat on scope, TOP edge ↑ at sky' },
+      { id: 'mount_right', label: 'Scope →', hint: 'AstroHopper: lay flat on side, RIGHT edge → at sky' },
+      { id: 'mount_left', label: 'Scope ←', hint: 'AstroHopper: lay flat on side, LEFT edge ← at sky' }
+    ];
+    try {
+      const savedMount = localStorage.getItem('rok135_ar_mount_mode');
+      if (savedMount && AR_MOUNT_MODES.some(m => m.id === savedMount)) arMountMode = savedMount;
+    } catch (e) {}
+
+    function applyArMountModeUi() {
+      const btn = document.getElementById('btnArMountMode');
+      if (!btn) return;
+      const meta = AR_MOUNT_MODES.find(m => m.id === arMountMode) || AR_MOUNT_MODES[0];
+      btn.textContent = meta.label;
+      const isMount = arMountMode !== 'camera';
+      btn.classList.toggle('border-violet-500/60', isMount);
+      btn.classList.toggle('bg-violet-950/70', isMount);
+      btn.classList.toggle('text-violet-200', isMount);
+      btn.classList.toggle('border-slate-700/80', !isMount);
+      btn.classList.toggle('bg-[#0b1019]/85', !isMount);
+      btn.classList.toggle('text-slate-200', !isMount);
+    }
     let arTargetId = '';
     let arTimeMode = 'now';
     let arDragActive = false;
@@ -3355,8 +3383,8 @@
       };
     }
 
-    // Convert W3C DeviceOrientation Euler angles to camera-back world Az/Alt
-    function deviceOrientationToAzAlt(alphaDeg, betaDeg, gammaDeg, webkitHeading) {
+    // Convert W3C DeviceOrientation Euler angles to world Az/Alt for the chosen mount axis
+    function deviceOrientationToAzAlt(alphaDeg, betaDeg, gammaDeg, webkitHeading, mode = arMountMode) {
       const rad = Math.PI / 180;
       const z = (alphaDeg || 0) * rad;
       const x = (betaDeg || 0) * rad;
@@ -3366,15 +3394,39 @@
       const cY = Math.cos(y), sY = Math.sin(y);
       const cZ = Math.cos(z), sZ = Math.sin(z);
 
-      // Rotate device optical axis (0, 0, -1) by Rz(z)*Rx(x)*Ry(y) into ENU
-      const wx = -cZ * sY - sZ * sX * cY;
-      const wy = -sZ * sY + cZ * sX * cY;
-      const wz = -cX * cY;
+      let wx, wy, wz;
+      if (mode === 'mount_top') {
+        // AstroHopper flat on scope: device +Y (top edge) rotated by Rz(z)*Rx(x)*Ry(y)
+        wx = -sZ * cX;
+        wy = cZ * cX;
+        wz = sX;
+      } else if (mode === 'mount_right') {
+        // Flat on side of scope: device +X (right edge) rotated by Rz(z)*Rx(x)*Ry(y)
+        wx = cZ * cY - sZ * sX * sY;
+        wy = sZ * cY + cZ * sX * sY;
+        wz = -cX * sY;
+      } else if (mode === 'mount_left') {
+        // Flat on opposite side of scope: device -X (left edge)
+        wx = -(cZ * cY - sZ * sX * sY);
+        wy = -(sZ * cY + cZ * sX * sY);
+        wz = cX * sY;
+      } else {
+        // Handheld AR: rear camera optical axis (0, 0, -1)
+        wx = -cZ * sY - sZ * sX * cY;
+        wy = -sZ * sY + cZ * sX * cY;
+        wz = -cX * cY;
+      }
 
       const alt = Math.asin(Math.max(-1, Math.min(1, wz))) / rad;
       let az = normalizeAzDeg(Math.atan2(wx, wy) / rad);
       if (typeof webkitHeading === 'number' && Number.isFinite(webkitHeading) && Math.abs(alt) < 75) {
-        az = normalizeAzDeg(webkitHeading);
+        if (mode === 'mount_right') {
+          az = normalizeAzDeg(webkitHeading + 90);
+        } else if (mode === 'mount_left') {
+          az = normalizeAzDeg(webkitHeading - 90);
+        } else {
+          az = normalizeAzDeg(webkitHeading);
+        }
       }
       return { az, alt };
     }
@@ -3856,6 +3908,7 @@
 
       populateArTargetSelect();
       setArAzOffset(arAzOffset);
+      applyArMountModeUi();
 
       arTargetId = initialTargetId || '';
       const sel = document.getElementById('skyArTargetSelect');
@@ -4201,6 +4254,20 @@
       document.getElementById('btnArClose').addEventListener('click', () => closeSkyArModal());
       document.getElementById('btnArCamera').addEventListener('click', () => toggleArCamera());
       document.getElementById('btnArSensors').addEventListener('click', () => toggleArSensors());
+      document.getElementById('btnArMountMode').addEventListener('click', () => {
+        const idx = AR_MOUNT_MODES.findIndex(m => m.id === arMountMode);
+        const next = AR_MOUNT_MODES[(idx + 1) % AR_MOUNT_MODES.length];
+        arMountMode = next.id;
+        try { localStorage.setItem('rok135_ar_mount_mode', arMountMode); } catch (e) {}
+        applyArMountModeUi();
+        if (arMountMode !== 'camera' && arStream) {
+          stopArCamera();
+        }
+        setArStatus(next.hint, 4500);
+        if (!arSensorsActive && arMountMode !== 'camera') {
+          toggleArSensors();
+        }
+      });
       document.getElementById('btnArReticleOrient').addEventListener('click', (e) => {
         arReticlePortrait = !arReticlePortrait;
         e.currentTarget.textContent = arReticlePortrait ? '2:3' : '3:2';
