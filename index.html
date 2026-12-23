@@ -3259,14 +3259,6 @@
       { id: 'camera', label: 'Normal', hint: 'Sensor Normal: point rear camera at sky' },
       { id: 'mount_top', label: 'Flat', hint: 'Sensor Flat: lay flat on scope, top edge points at sky' }
     ];
-    try {
-      const savedMount = localStorage.getItem('rok135_ar_mount_mode');
-      if (savedMount === 'mount_top' || savedMount === 'mount_right' || savedMount === 'mount_left') {
-        arMountMode = 'mount_top';
-      } else if (savedMount === 'camera') {
-        arMountMode = 'camera';
-      }
-    } catch (e) {}
 
     function applyArMountModeUi() {
       const btn = document.getElementById('btnArMountMode');
@@ -3894,6 +3886,7 @@
 
       populateArTargetSelect();
       setArAzOffset(arAzOffset);
+      arMountMode = 'camera';
       applyArMountModeUi();
 
       arTargetId = initialTargetId || '';
@@ -4244,7 +4237,6 @@
         const idx = AR_MOUNT_MODES.findIndex(m => m.id === arMountMode);
         const next = AR_MOUNT_MODES[(idx + 1) % AR_MOUNT_MODES.length];
         arMountMode = next.id;
-        try { localStorage.setItem('rok135_ar_mount_mode', arMountMode); } catch (e) {}
         applyArMountModeUi();
         if (arMountMode !== 'camera' && arStream) {
           stopArCamera();
