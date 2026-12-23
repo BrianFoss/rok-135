@@ -151,6 +151,25 @@
 
     <!-- ===================== TIMELINE VIEW ===================== -->
     <main id="viewTimeline" class="space-y-3">
+      <!-- Always-Open Selected Day Overnight Detail Panel -->
+      <section id="detailStrip" class="rounded-2xl border border-slate-800/80 bg-[#10141d] p-3.5 shadow-xl sm:p-4">
+        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 id="detailTitle" class="text-sm font-semibold text-white sm:text-base">Overnight Detail</h2>
+            <p id="detailSubtitle" class="text-xs text-slate-400">Select a day below to inspect hourly conditions</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="wxStatusBadge" class="rounded-full border border-emerald-500/30 bg-emerald-950/35 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+              Live · Ready
+            </span>
+            <span class="rounded-full border border-slate-700/70 bg-slate-800/60 px-2.5 py-0.5 text-[11px] text-slate-300">
+              Granby, CO · a6500 + Rok 135mm
+            </span>
+          </div>
+        </div>
+        <div id="detailHours" class="no-scrollbar flex gap-2.5 overflow-x-auto pb-1"></div>
+      </section>
+
       <!-- Timeline Matrix Card -->
       <div id="timelineCard" class="overflow-hidden rounded-2xl border border-slate-800/80 bg-[#10141d] shadow-xl">
         <div class="flex">
@@ -223,25 +242,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Always-Open Selected Day Overnight Detail Panel -->
-      <section id="detailStrip" class="rounded-2xl border border-slate-800/80 bg-[#10141d] p-3.5 shadow-xl sm:p-4">
-        <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 id="detailTitle" class="text-sm font-semibold text-white sm:text-base">Overnight Detail</h2>
-            <p id="detailSubtitle" class="text-xs text-slate-400">Select a day above to inspect hourly conditions</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span id="wxStatusBadge" class="rounded-full border border-emerald-500/30 bg-emerald-950/35 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
-              Live · Ready
-            </span>
-            <span class="rounded-full border border-slate-700/70 bg-slate-800/60 px-2.5 py-0.5 text-[11px] text-slate-300">
-              Granby, CO · a6500 + Rok 135mm
-            </span>
-          </div>
-        </div>
-        <div id="detailHours" class="no-scrollbar flex gap-2.5 overflow-x-auto pb-1"></div>
-      </section>
 
       <!-- Target Filter & Search Bar (Bottom for Thumb Access) -->
       <div class="flex flex-wrap items-center justify-center gap-2 pt-1 pb-2">
@@ -2187,7 +2187,7 @@
       if (!wx || !wx.hours || !wx.hours.length) {
         hoursEl.innerHTML = `
           <div class="w-full rounded-xl border border-dashed border-slate-800 bg-[#0b0e15] px-4 py-3 text-xs text-slate-400">
-            <span class="font-semibold text-slate-300">Astro-Only Planning Mode:</span> Hourly weather data is available for the next 16 nights. Moon phase, darkness window, and seasonal target recommendations above remain 100% active.
+            <span class="font-semibold text-slate-300">Astro-Only Planning Mode:</span> Hourly weather data is available for the next 16 nights. Moon phase, darkness window, and seasonal target recommendations below remain 100% active.
           </div>
         `;
         return;
